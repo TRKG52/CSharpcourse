@@ -19,6 +19,8 @@
 | 2026-11-25 | team project | [시스템 문서](ConsoleEngineGame/docs/game/System.md) | |
 | 2026-11-26 | team project system | [README](ConsoleEngineGame/README.md) | |
 | 2026-11-27 | 자료구조 알고리즘 | [개발일지](docs/개발일지/20261127.md) | |
+| 2026-11-27 | 테트리스 구현 | [개발일지]|(./docs/개발일지/20261130)
+| 2026-11-30 | 콘솔엔진0.3구현 | [개발일지](@CSharpcourse/Myengine/ConsoleEngine/CHANGELOG.md)| |
 
 ## 바로가기
 ![flow chart](assets/game_loop_flowchart.svg)
