@@ -11,16 +11,16 @@
 
 | 날짜 | 한 일 | 작성 문서 | PR |
 |---|---|---|---|
-| 2026-11-18 | 변수 | [개발 과정](./docs/20261117TIL.md) | 
-| 2026-11-19 | 웹입문서 | [개발 과정](./src/웹%20입문서/웹%20입문서.md/) |
-| 2026-11-20 | 반복조건문 | [개발 과정](src/Todo/Todo/day3) | 
-| 2026-11-23 | 객체지향 | [text](docs/개발일지/20261123.md) | 
-| 2026-11-24 | pull request | [shooting 게임 실습](docs/게임개발개념라이브러리/게임루프&아키텍쳐)
-| 2026-11-25 | team project | [시스템 문서](ConsoleEngineGame/docs/game/System.md) | |
-| 2026-11-26 | team project system | [README](ConsoleEngineGame/README.md) | |
-| 2026-11-27 | 자료구조 알고리즘 | [개발일지](docs/개발일지/20261127.md) | |
-| 2026-11-27 | 테트리스 구현 | [개발일지]|(./docs/개발일지/20261130)
-| 2026-11-30 | 콘솔엔진0.3구현 | [개발일지](@CSharpcourse/Myengine/ConsoleEngine/CHANGELOG.md)| |
+| 2026-11-18 | 변수 | [개발 과정](./docs/20261117TIL.md) | |
+| 2026-11-19 | 웹입문서 | [개발 과정](./src/웹%20입문서/웹%20입문서.md) | |
+| 2026-11-20 | 반복조건문 | [개발 과정](./src/day3/) | |
+| 2026-11-23 | 객체지향 | [개발일지](./docs/개발일지/20261123.md) | |
+| 2026-11-24 | pull request | [shooting 게임 실습](./docs/게임개발개념라이브러리/게임루프&아키텍쳐/게임루프/탄막슈팅/) | |
+| 2026-11-25 | team project | [시스템 문서](https://github.com/MunJaeSeong/ConsoleEngineGame/blob/HEAD/docs/game/System.md) | |
+| 2026-11-26 | team project system | [README](https://github.com/MunJaeSeong/ConsoleEngineGame#readme) | |
+| 2026-11-27 | 자료구조 알고리즘 | [자료구조 알고리즘](./docs/개발일지/20261127/자료구조%20알고리즘.md) | |
+| 2026-11-30 | 테트리스 구현 | [개발일지 폴더](./docs/개발일지/20261130/) | |
+| 2026-11-30 | 콘솔엔진0.3구현 | [변경 기록](./Myengine/ConsoleEngine/CHANGELOG.md) | |
 
 ## 바로가기
 ![flow chart](assets/game_loop_flowchart.svg)
