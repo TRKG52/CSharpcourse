@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 18
-VisualStudioVersion = 18.10.12224.181 stable
+VisualStudioVersion = 18.10.12224.181
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MyGame", "MyGame\MyGame.csproj", "{509777C3-5255-4480-BB15-70EC715D17DA}"
 EndProject
@@ -12,6 +12,8 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ScreenTests.cs", "ScreenTests.cs\ScreenTests.cs.csproj", "{6375B73A-0B5F-48FE-B46B-3465257D1FD2}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FrameStatsTests.cs", "FrameStatsTests.cs\FrameStatsTests.cs.csproj", "{7B0EC080-4A24-40FF-ADE9-982C59D6EF71}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "InputTests.cs", "InputTests.cs\InputTests.cs.csproj", "{8DBEC6D0-AB3E-417A-9DA4-671790F1DD8C}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -83,6 +85,18 @@ Global
 		{7B0EC080-4A24-40FF-ADE9-982C59D6EF71}.Release|x64.Build.0 = Release|Any CPU
 		{7B0EC080-4A24-40FF-ADE9-982C59D6EF71}.Release|x86.ActiveCfg = Release|Any CPU
 		{7B0EC080-4A24-40FF-ADE9-982C59D6EF71}.Release|x86.Build.0 = Release|Any CPU
+		{8DBEC6D0-AB3E-417A-9DA4-671790F1DD8C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8DBEC6D0-AB3E-417A-9DA4-671790F1DD8C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8DBEC6D0-AB3E-417A-9DA4-671790F1DD8C}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{8DBEC6D0-AB3E-417A-9DA4-671790F1DD8C}.Debug|x64.Build.0 = Debug|Any CPU
+		{8DBEC6D0-AB3E-417A-9DA4-671790F1DD8C}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{8DBEC6D0-AB3E-417A-9DA4-671790F1DD8C}.Debug|x86.Build.0 = Debug|Any CPU
+		{8DBEC6D0-AB3E-417A-9DA4-671790F1DD8C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8DBEC6D0-AB3E-417A-9DA4-671790F1DD8C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8DBEC6D0-AB3E-417A-9DA4-671790F1DD8C}.Release|x64.ActiveCfg = Release|Any CPU
+		{8DBEC6D0-AB3E-417A-9DA4-671790F1DD8C}.Release|x64.Build.0 = Release|Any CPU
+		{8DBEC6D0-AB3E-417A-9DA4-671790F1DD8C}.Release|x86.ActiveCfg = Release|Any CPU
+		{8DBEC6D0-AB3E-417A-9DA4-671790F1DD8C}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

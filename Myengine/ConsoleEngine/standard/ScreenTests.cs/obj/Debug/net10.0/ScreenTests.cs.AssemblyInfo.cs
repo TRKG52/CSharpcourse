@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ScreenTests.cs")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+499c7b7e3cd6212f88dcae166b680fd3546234a7")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+8b0c63504a4c6df025d6de09aa9a9a9198aaf03d")]
 [assembly: System.Reflection.AssemblyProductAttribute("ScreenTests.cs")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ScreenTests.cs")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

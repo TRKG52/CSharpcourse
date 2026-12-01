@@ -22,7 +22,8 @@
 | 2026-11-30 | 테트리스 구현 | [개발일지 폴더](./docs/개발일지/20261130/) | |
 | 2026-11-30 | 콘솔엔진0.3구현 | [변경 기록](./Myengine/ConsoleEngine/CHANGELOG.md) | |
 | 2026-11-30 | 플랫포머 게임 분석 | [코요테 점프](docs/개발일지/게임분석실습/플랫포머/template/game-analysis.md) | |
-
+| 2026-11-30 | 콘솔엔진| [코요테 점프](docs/개발일지/게임분석실습/플랫포머/template/game-analysis.md) | |
+| 2026-11-30 | 콘솔엔진| [인풋기능추가](@CSharpcourse\Myengine\ConsoleEngine\CHANGELOG.md)| |
 
 ## 바로가기
 ![flow chart](assets/game_loop_flowchart.svg)
