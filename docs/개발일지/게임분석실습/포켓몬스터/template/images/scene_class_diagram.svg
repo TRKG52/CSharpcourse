@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 540" width="860" height="540">
+  <defs>
+    <style>
+      .bg { fill: #f8fafc; }
+      .class-box { fill: #ffffff; stroke: #334155; stroke-width: 2; }
+      .abstract-header { fill: #e0f2fe; stroke: #0284c7; stroke-width: 2; }
+      .concrete-header { fill: #f1f5f9; stroke: #334155; stroke-width: 2; }
+      .stereotype { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; fill: #0369a1; text-anchor: middle; }
+      .class-name { font-family: 'Segoe UI', Arial, sans-serif; font-size: 16px; font-weight: bold; fill: #0f172a; text-anchor: middle; }
+      .abstract-name { font-style: italic; fill: #0369a1; }
+      .method { font-family: 'Consolas', 'Courier New', monospace; font-size: 14px; fill: #1e293b; }
+      .abstract-method { font-style: italic; fill: #0284c7; }
+      .divider { stroke: #cbd5e1; stroke-width: 1.5; }
+      .inheritance-line { stroke: #475569; stroke-width: 2; fill: none; }
+      .inheritance-arrow { fill: #ffffff; stroke: #475569; stroke-width: 2; }
+      .label-bg { fill: #f8fafc; }
+      .rel-label { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; fill: #64748b; text-anchor: middle; }
+    </style>
+  </defs>
+
+  <!-- Background -->
+  <rect class="bg" width="860" height="540" rx="12" />
+
+  <!-- Title -->
+  <text x="430" y="36" font-family="'Segoe UI', Arial, sans-serif" font-size="18" font-weight="bold" fill="#1e293b" text-anchor="middle">
+    Game Scene Architecture - UML Class Diagram
+  </text>
+
+  <!-- Abstract Class: Scene -->
+  <g transform="translate(310, 65)">
+    <rect class="class-box" x="0" y="0" width="240" height="155" rx="6" />
+    <path class="abstract-header" d="M 6 0 L 234 0 Q 240 0 240 6 L 240 52 L 0 52 L 0 6 Q 0 0 6 0 Z" />
+    <text class="stereotype" x="120" y="21">&lt;&lt;abstract&gt;&gt;</text>
+    <text class="class-name abstract-name" x="120" y="42">Scene</text>
+    <line class="divider" x1="0" y1="52" x2="240" y2="52" />
+    <text class="method abstract-method" x="18" y="82">+ Enter() : void</text>
+    <text class="method abstract-method" x="18" y="110">+ Update() : void</text>
+    <text class="method abstract-method" x="18" y="138">+ Exit() : void</text>
+  </g>
+
+  <!-- Inheritance Connector Lines -->
+  <!-- Vertical stem from Scene -->
+  <line class="inheritance-line" x1="430" y1="238" x2="430" y2="275" />
+  <!-- Horizontal distribution bar -->
+  <line class="inheritance-line" x1="160" y1="275" x2="700" y2="275" />
+  <!-- Vertical drops to subclasses -->
+  <line class="inheritance-line" x1="160" y1="275" x2="160" y2="320" />
+  <line class="inheritance-line" x1="430" y1="275" x2="430" y2="320" />
+  <line class="inheritance-line" x1="700" y1="275" x2="700" y2="320" />
+
+  <!-- Hollow Triangle Arrowhead pointing to Scene -->
+  <polygon class="inheritance-arrow" points="430,220 420,238 440,238" />
+
+  <!-- Inheritance Label -->
+  <rect class="label-bg" x="392" y="246" width="76" height="18" />
+  <text class="rel-label" x="430" y="259">extends</text>
+
+  <!-- Concrete Class 1: TitleScene -->
+  <g transform="translate(50, 320)">
+    <rect class="class-box" x="0" y="0" width="220" height="145" rx="6" />
+    <path class="concrete-header" d="M 6 0 L 214 0 Q 220 0 220 6 L 220 42 L 0 42 L 0 6 Q 0 0 6 0 Z" />
+    <text class="class-name" x="110" y="27">TitleScene</text>
+    <line class="divider" x1="0" y1="42" x2="220" y2="42" />
+    <text class="method" x="18" y="72">+ Enter() : void</text>
+    <text class="method" x="18" y="100">+ Update() : void</text>
+    <text class="method" x="18" y="128">+ Exit() : void</text>
+  </g>
+
+  <!-- Concrete Class 2: FieldScene -->
+  <g transform="translate(320, 320)">
+    <rect class="class-box" x="0" y="0" width="220" height="145" rx="6" />
+    <path class="concrete-header" d="M 6 0 L 214 0 Q 220 0 220 6 L 220 42 L 0 42 L 0 6 Q 0 0 6 0 Z" />
+    <text class="class-name" x="110" y="27">FieldScene</text>
+    <line class="divider" x1="0" y1="42" x2="220" y2="42" />
+    <text class="method" x="18" y="72">+ Enter() : void</text>
+    <text class="method" x="18" y="100">+ Update() : void</text>
+    <text class="method" x="18" y="128">+ Exit() : void</text>
+  </g>
+
+  <!-- Concrete Class 3: BattleScene -->
+  <g transform="translate(590, 320)">
+    <rect class="class-box" x="0" y="0" width="220" height="145" rx="6" />
+    <path class="concrete-header" d="M 6 0 L 214 0 Q 220 0 220 6 L 220 42 L 0 42 L 0 6 Q 0 0 6 0 Z" />
+    <text class="class-name" x="110" y="27">BattleScene</text>
+    <line class="divider" x1="0" y1="42" x2="220" y2="42" />
+    <text class="method" x="18" y="72">+ Enter() : void</text>
+    <text class="method" x="18" y="100">+ Update() : void</text>
+    <text class="method" x="18" y="128">+ Exit() : void</text>
+  </g>
+
+  <!-- Footer Note -->
+  <text x="430" y="510" font-family="'Segoe UI', Arial, sans-serif" font-size="12" fill="#64748b" text-anchor="middle">
+    * Italic text denotes abstract classes and abstract methods implemented by concrete subclasses.
+  </text>
+</svg>

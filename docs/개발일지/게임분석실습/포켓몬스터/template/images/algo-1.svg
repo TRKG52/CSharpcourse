@@ -1,0 +1,178 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="100%" height="100%" font-family="'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif">
+  <defs>
+    <style>
+      .title { font-size: 28px; font-weight: 800; fill: #1e293b; }
+      .subtitle { font-size: 16px; font-weight: 500; fill: #64748b; }
+      .panel-title-bad { font-size: 19px; font-weight: 700; fill: #b91c1c; }
+      .panel-title-good { font-size: 19px; font-weight: 700; fill: #0f766e; }
+      .box-title { font-size: 15px; font-weight: 700; fill: #ffffff; }
+      .box-sub { font-size: 12px; font-weight: 400; fill: #f1f5f9; }
+      .label-dark { font-size: 14px; font-weight: 700; fill: #1e293b; }
+      .label-muted { font-size: 13px; font-weight: 500; fill: #475569; }
+      .badge-text { font-size: 13px; font-weight: 700; fill: #ffffff; }
+      .footer-bad { font-size: 14px; font-weight: 700; fill: #dc2626; }
+      .footer-good { font-size: 14px; font-weight: 700; fill: #059669; }
+      .footer-desc { font-size: 13px; font-weight: 500; fill: #334155; }
+    </style>
+
+    <!-- Arrow Markers -->
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0d9488"/>
+    </marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#ef4444"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1280" height="720" fill="#f8fafc"/>
+
+  <!-- Main Header -->
+  <text x="640" y="48" text-anchor="middle" class="title">아키텍처 개선: 단일 씬(Single) vs 다중 씬 캐싱(Multi-Scene Caching)</text>
+  <text x="640" y="74" text-anchor="middle" class="subtitle">동적 할당 오버헤드 및 데이터 충돌 제거를 통한 O(1) 씬 전환 구조</text>
+
+  <!-- ==================== LEFT PANEL: BEFORE ==================== -->
+  <rect x="36" y="100" width="460" height="584" rx="16" fill="#fff1f2" stroke="#fecdd3" stroke-width="2"/>
+  <rect x="36" y="100" width="460" height="52" rx="16" fill="#ffe4e6"/>
+  <rect x="36" y="136" width="460" height="16" fill="#ffe4e6"/>
+  <text x="266" y="133" text-anchor="middle" class="panel-title-bad">BEFORE: 단일 씬 구조의 한계 (O(N) / 동적 할당)</text>
+
+  <!-- Stacked Broken Scene Cards -->
+  <rect x="92" y="196" width="260" height="280" rx="12" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+  <rect x="82" y="186" width="260" height="280" rx="12" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>
+  <rect x="72" y="176" width="260" height="280" rx="12" fill="#ffffff" stroke="#475569" stroke-width="2.5"/>
+
+  <!-- Single Scene Header -->
+  <rect x="72" y="176" width="260" height="54" rx="12" fill="#475569"/>
+  <rect x="72" y="214" width="260" height="16" fill="#475569"/>
+  <text x="202" y="201" text-anchor="middle" class="box-title">단일 씬 (SINGLE SCENE)</text>
+  <text x="202" y="219" text-anchor="middle" class="box-sub">Title · Field · Battle 로직 및 데이터 혼재</text>
+
+  <!-- Tangled Spaghetti Paths inside Single Scene -->
+  <path d="M 105 260 C 180 245, 110 340, 210 310 C 290 285, 130 390, 275 360" fill="none" stroke="#ef4444" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow-red)"/>
+  <path d="M 285 265 C 210 295, 295 385, 165 345 C 100 325, 240 425, 115 415" fill="none" stroke="#f97316" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow-red)"/>
+  <path d="M 135 425 C 155 340, 265 395, 225 270" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-dasharray="6,4" stroke-linecap="round"/>
+  <path d="M 265 425 C 235 355, 135 370, 155 265" fill="none" stroke="#ea580c" stroke-width="3.5" stroke-linecap="round"/>
+
+  <!-- State Collision Tag -->
+  <rect x="112" y="325" width="180" height="28" rx="6" fill="#fef2f2" stroke="#ef4444" stroke-width="1.5"/>
+  <text x="202" y="344" text-anchor="middle" font-size="12" font-weight="700" fill="#b91c1c">데이터 덮어쓰기 · 상태 충돌</text>
+
+  <!-- Transition Request Broken Arrow -->
+  <text x="412" y="295" text-anchor="middle" class="label-dark">화면 전환</text>
+  <text x="412" y="313" text-anchor="middle" class="label-dark">요청</text>
+  <line x1="342" y1="326" x2="472" y2="326" stroke="#ef4444" stroke-width="3" marker-end="url(#arrow-red)"/>
+  <!-- Red Cross X -->
+  <line x1="395" y1="312" x2="425" y2="340" stroke="#b91c1c" stroke-width="4" stroke-linecap="round"/>
+  <line x1="425" y1="312" x2="395" y2="340" stroke="#b91c1c" stroke-width="4" stroke-linecap="round"/>
+  <text x="412" y="362" text-anchor="middle" font-size="12" font-weight="700" fill="#b91c1c">전체 재생성</text>
+  <text x="412" y="378" text-anchor="middle" font-size="11" font-weight="500" fill="#991b1b">(New / Destroy)</text>
+
+  <!-- Before Summary Box -->
+  <rect x="62" y="510" width="408" height="148" rx="10" fill="#ffffff" stroke="#fecdd3" stroke-width="1.5"/>
+  <text x="82" y="542" class="footer-bad">✕ 높은 성능 오버헤드:</text>
+  <text x="82" y="564" class="footer-desc">전환마다 객체를 새로 생성·파괴하여 GC 스파이크 유발</text>
+  <line x1="82" y1="582" x2="450" y2="582" stroke="#ffe4e6" stroke-width="1.5"/>
+  <text x="82" y="610" class="footer-bad">✕ 데이터 보존 및 분리 불가:</text>
+  <text x="82" y="632" class="footer-desc">단일 구조 내 변수 공유로 화면별 독립 상태 유지 어려움</text>
+
+
+  <!-- ==================== RIGHT PANEL: AFTER ==================== -->
+  <rect x="524" y="100" width="720" height="584" rx="16" fill="#f0fdfa" stroke="#99f6e4" stroke-width="2"/>
+  <rect x="524" y="100" width="720" height="52" rx="16" fill="#ccfbf1"/>
+  <rect x="524" y="136" width="720" height="16" fill="#ccfbf1"/>
+  <text x="884" y="133" text-anchor="middle" class="panel-title-good">AFTER: 다중 씬 캐싱 아키텍처 (O(1) 즉시 조회 및 재사용)</text>
+
+  <!-- Step 1: Transition Request -->
+  <text x="582" y="212" text-anchor="middle" class="label-dark">전환 요청</text>
+  <text x="582" y="230" text-anchor="middle" class="label-muted">(Enum 키)</text>
+  <line x1="542" y1="242" x2="622" y2="242" stroke="#0d9488" stroke-width="3" marker-end="url(#arrow-teal)"/>
+
+  <!-- Step 2: SceneManager Box -->
+  <rect x="632" y="198" width="210" height="82" rx="12" fill="#0f766e" stroke="#115e59" stroke-width="2"/>
+  <text x="737" y="232" text-anchor="middle" class="box-title">SceneManager</text>
+  <text x="737" y="253" text-anchor="middle" class="box-sub">씬 전환 제어 · 생명주기 호출</text>
+  <text x="737" y="270" text-anchor="middle" font-size="11" fill="#99f6e4">ChangeScene(SceneType)</text>
+
+  <!-- Arrows from SceneManager to Lifecycle -->
+  <line x1="852" y1="239" x2="928" y2="239" stroke="#0d9488" stroke-width="3" marker-end="url(#arrow-teal)"/>
+  <text x="890" y="228" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">제어 흐름</text>
+
+  <!-- Bidirectional Lookup Arrow between SceneManager and Cache Array -->
+  <line x1="737" y1="286" x2="737" y2="338" stroke="#2563eb" stroke-width="3" marker-end="url(#arrow-blue)" marker-start="url(#arrow-blue)"/>
+
+  <!-- O(1) Lookup Badge -->
+  <rect x="667" y="346" width="140" height="30" rx="15" fill="#2563eb"/>
+  <text x="737" y="366" text-anchor="middle" class="badge-text">O(1) 즉시 조회</text>
+
+  <!-- Indexed Cache Array Container -->
+  <rect x="554" y="388" width="366" height="96" rx="10" fill="#ffffff" stroke="#93c5fd" stroke-width="2"/>
+  
+  <!-- Array Slots -->
+  <rect x="566" y="400" width="108" height="48" rx="6" fill="#3b82f6"/>
+  <text x="620" y="421" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">[0] TitleScene</text>
+  <text x="620" y="438" text-anchor="middle" font-size="10" fill="#dbeafe">타이틀 화면 인스턴스</text>
+
+  <rect x="683" y="400" width="108" height="48" rx="6" fill="#2563eb"/>
+  <text x="737" y="421" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">[1] FieldScene</text>
+  <text x="737" y="438" text-anchor="middle" font-size="10" fill="#dbeafe">필드 탐험 인스턴스</text>
+
+  <rect x="800" y="400" width="108" height="48" rx="6" fill="#1d4ed8"/>
+  <text x="854" y="421" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">[2] BattleScene</text>
+  <text x="854" y="438" text-anchor="middle" font-size="10" fill="#dbeafe">전투 화면 인스턴스</text>
+
+  <text x="737" y="471" text-anchor="middle" font-size="12" font-weight="700" fill="#1e40af">인덱스 기반 캐시 배열 (Array / Dictionary 재사용 풀)</text>
+
+  <!-- ==================== LIFECYCLE LOOP (RIGHT SIDE OF AFTER) ==================== -->
+  <rect x="942" y="182" width="276" height="302" rx="14" fill="#ffffff" stroke="#5eead4" stroke-width="2"/>
+  <text x="1080" y="210" text-anchor="middle" font-size="14" font-weight="800" fill="#0f766e">추상 클래스 Scene 생명주기</text>
+
+  <!-- Cycle Arcs -->
+  <!-- Top to Right: Exit -> Change -->
+  <path d="M 1118 258 A 78 78 0 0 1 1158 316" fill="none" stroke="#0d9488" stroke-width="3" marker-end="url(#arrow-teal)"/>
+  <!-- Right to Bottom: Change -> Enter -->
+  <path d="M 1158 378 A 78 78 0 0 1 1118 424" fill="none" stroke="#0d9488" stroke-width="3" marker-end="url(#arrow-teal)"/>
+  <!-- Bottom to Left: Enter -> Update -->
+  <path d="M 1042 424 A 78 78 0 0 1 1002 378" fill="none" stroke="#0d9488" stroke-width="3" marker-end="url(#arrow-teal)"/>
+  <!-- Left to Top: Update -> Exit -->
+  <path d="M 1002 316 A 78 78 0 0 1 1042 258" fill="none" stroke="#0d9488" stroke-width="3" marker-end="url(#arrow-teal)"/>
+
+  <!-- Center Text -->
+  <text x="1080" y="338" text-anchor="middle" font-size="13" font-weight="800" fill="#334155">SCENE</text>
+  <text x="1080" y="355" text-anchor="middle" font-size="12" font-weight="700" fill="#64748b">실행 루프</text>
+
+  <!-- Node 1: Exit() (Top) -->
+  <circle cx="1080" cy="252" r="32" fill="#0f766e"/>
+  <text x="1080" y="250" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">Exit()</text>
+  <text x="1080" y="266" text-anchor="middle" font-size="10" fill="#ccfbf1">기존 정리</text>
+
+  <!-- Node 2: Swap (Right) -->
+  <circle cx="1164" cy="346" r="32" fill="#14b8a6"/>
+  <text x="1164" y="344" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">참조 교체</text>
+  <text x="1164" y="360" text-anchor="middle" font-size="10" fill="#f0fdfa">캐시 조회</text>
+
+  <!-- Node 3: Enter() (Bottom) -->
+  <circle cx="1080" cy="436" r="32" fill="#0284c7"/>
+  <text x="1080" y="434" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">Enter()</text>
+  <text x="1080" y="450" text-anchor="middle" font-size="10" fill="#e0f2fe">상태 초기화</text>
+
+  <!-- Node 4: Update() (Left) -->
+  <circle cx="996" cy="346" r="32" fill="#0369a1"/>
+  <text x="996" y="344" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">Update()</text>
+  <text x="996" y="360" text-anchor="middle" font-size="10" fill="#e0f2fe">매 프레임</text>
+
+  <!-- After Summary Box -->
+  <rect x="554" y="510" width="664" height="148" rx="10" fill="#ffffff" stroke="#99f6e4" stroke-width="1.5"/>
+  <text x="576" y="542" class="footer-good">✓ 최적화된 성능 (Zero Allocation):</text>
+  <text x="576" y="564" class="footer-desc">미리 생성된 씬 인스턴스를 O(1)로 조회·재사용하여 런타임 메모리 할당 제거</text>
+  <line x1="576" y1="582" x2="1196" y2="582" stroke="#ccfbf1" stroke-width="1.5"/>
+  <text x="576" y="610" class="footer-good">✓ 명확한 상태 격리 및 유지보수성:</text>
+  <text x="576" y="632" class="footer-desc">Title · Field · Battle 씬을 독립 클래스로 분리하여 데이터 충돌 방지 및 확장 용이</text>
+
+</svg>
