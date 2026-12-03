@@ -1,0 +1,20 @@
+{
+  "version": 2,
+  "dgSpecHash": "RJedlfAP7vw=",
+  "success": false,
+  "projectFilePath": "C:\\게임 개발 계좌제\\@CSharpcourse\\Myengine\\ConsoleEngine_V0.6\\AsciiSpaceShooter_NET9\\AsciiSpaceShooter\\AsciiSpaceShooter.csproj",
+  "expectedPackageFiles": [],
+  "logs": [
+    {
+      "code": "NU1104",
+      "level": "Error",
+      "message": "'C:\\게임 개발 계좌제\\@CSharpcourse\\Myengine\\ConsoleEngine_V0.6\\AsciiSpaceShooter_NET9\\ConsoleEngine\\ConsoleEngine.csproj' 프로젝트를 찾을 수 없습니다. 프로젝트 참조가 올바르고 프로젝트 파일이 있는지 확인하세요.",
+      "projectPath": "C:\\게임 개발 계좌제\\@CSharpcourse\\Myengine\\ConsoleEngine_V0.6\\AsciiSpaceShooter_NET9\\AsciiSpaceShooter\\AsciiSpaceShooter.csproj",
+      "filePath": "C:\\게임 개발 계좌제\\@CSharpcourse\\Myengine\\ConsoleEngine_V0.6\\AsciiSpaceShooter_NET9\\AsciiSpaceShooter\\AsciiSpaceShooter.csproj",
+      "libraryId": "C:\\게임 개발 계좌제\\@CSharpcourse\\Myengine\\ConsoleEngine_V0.6\\AsciiSpaceShooter_NET9\\ConsoleEngine\\ConsoleEngine.csproj",
+      "targetGraphs": [
+        "net9.0"
+      ]
+    }
+  ]
+}
