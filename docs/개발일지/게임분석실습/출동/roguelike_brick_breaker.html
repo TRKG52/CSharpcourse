@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Auto-Turret Roguelike Brick Breaker - 충돌 물리 학습용</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Pretendard', -apple-system, sans-serif; }
+  body { background-color: #0f111a; color: #e2e8f0; display: flex; justify-content: center; align-items: center; min-height: 100vh; gap: 24px; padding: 20px; }
+  
+  .game-wrapper { position: relative; border-radius: 14px; overflow: hidden; box-shadow: 0 14px 36px rgba(0,0,0,0.7); border: 2px solid #2d3748; width: 440px; height: 700px; }
+  canvas { display: block; background: linear-gradient(180deg, #161b28 0%, #10131c 100%); }
+  
+  /* 로그라이크 3지선다 카드 오버레이 */
+  #roguelikeOverlay {
+    position: absolute; inset: 0; background: rgba(10, 12, 18, 0.88);
+    display: none; flex-direction: column; justify-content: center; align-items: center;
+    padding: 20px; z-index: 10; backdrop-filter: blur(4px);
+  }
+  #roguelikeOverlay.active { display: flex; }
+  .rl-title { font-size: 1.4rem; font-weight: 800; color: #fbd38d; margin-bottom: 6px; text-align: center; }
+  .rl-sub { font-size: 0.85rem; color: #a0aec0; margin-bottom: 18px; text-align: center; }
+  .card-list { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+  .rl-card {
+    background: #1e2436; border: 2px solid #38425e; border-radius: 10px; padding: 14px 16px;
+    cursor: pointer; transition: all 0.18s ease; display: flex; align-items: center; gap: 14px;
+  }
+  .rl-card:hover { transform: translateY(-3px); border-color: #63b3ed; background: #262e45; box-shadow: 0 6px 18px rgba(99, 179, 237, 0.25); }
+  .card-icon { font-size: 1.8rem; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: #141824; border-radius: 8px; flex-shrink: 0; }
+  .card-info { display: flex; flex-direction: column; gap: 3px; }
+  .card-name { font-weight: 700; font-size: 1rem; color: #fff; }
+  .card-tag { font-size: 0.72rem; color: #4fd1c5; font-weight: 600; }
+  .card-desc { font-size: 0.8rem; color: #cbd5e0; line-height: 1.35; }
+
+  /* 우측 디버깅 패널 */
+  .ui-panel { width: 340px; background: #1a1f2e; padding: 20px; border-radius: 14px; border: 1px solid #2d3748; display: flex; flex-direction: column; gap: 14px; }
+  h2 { font-size: 1.15rem; color: #63b3ed; border-bottom: 1px solid #2d3748; padding-bottom: 8px; }
+  
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .stat-box { background: #121622; padding: 10px 12px; border-radius: 8px; display: flex; flex-direction: column; gap: 2px; }
+  .stat-label { font-size: 0.75rem; color: #a0aec0; }
+  .stat-val { color: #f6ad55; font-size: 1.1rem; font-weight: 800; }
+
+  .xp-bar-wrap { background: #121622; padding: 10px 12px; border-radius: 8px; display: flex; flex-direction: column; gap: 6px; }
+  .xp-header { display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: bold; color: #68d391; }
+  .xp-track { width: 100%; height: 8px; background: #2d3748; border-radius: 4px; overflow: hidden; }
+  .xp-fill { height: 100%; background: linear-gradient(90deg, #48bb78, #38b2ac); width: 0%; transition: width 0.2s; }
+
+  .deck-box { background: #121622; padding: 10px 12px; border-radius: 8px; font-size: 0.8rem; }
+  .deck-title { color: #a0aec0; margin-bottom: 6px; font-weight: 600; }
+  .deck-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+  .badge { padding: 3px 8px; border-radius: 12px; font-weight: 700; font-size: 0.75rem; }
+
+  .control-group { display: flex; flex-direction: column; gap: 6px; font-size: 0.85rem; }
+  label { display: flex; align-items: center; justify-content: space-between; cursor: pointer; background: #23293d; padding: 7px 11px; border-radius: 6px; }
+  input[type="checkbox"] { width: 15px; height: 15px; accent-color: #4fd1c5; }
+  input[type="range"] { width: 100%; accent-color: #63b3ed; }
+
+  .theory-box { background: #121622; padding: 11px; border-radius: 8px; font-size: 0.78rem; line-height: 1.48; color: #a0aec0; border-left: 3px solid #f6ad55; }
+  .theory-box strong { color: #e2e8f0; }
+
+  .btn-row { display: flex; gap: 8px; }
+  button { flex: 1; background: #3182ce; color: white; border: none; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.2s; font-size: 0.88rem; }
+  button:hover { background: #2b6cb0; }
+  .btn-pause { background: #4a5568; }
+</style>
+</head>
+<body>
+
+  <div class="game-wrapper">
+    <canvas id="gameCanvas" width="440" height="700"></canvas>
+    
+    <!-- 로그라이크 업그레이드 선택창 -->
+    <div id="roguelikeOverlay">
+      <div class="rl-title">⚡ LEVEL UP! 탄환 & 물리 증강</div>
+      <div class="rl-sub">3가지 충돌 타입/능력 중 하나를 선택하세요</div>
+      <div class="card-list" id="cardContainer"></div>
+    </div>
+  </div>
+
+  <div class="ui-panel">
+    <h2>🤖 오토 터렛 로그라이크 물리</h2>
+    
+    <div class="stat-grid">
+      <div class="stat-box">
+        <span class="stat-label">생존 시간 / 웨이브</span>
+        <span class="stat-val" id="waveText">Wave 1</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">처치한 벽돌 수</span>
+        <span class="stat-val" id="scoreText">0</span>
+      </div>
+    </div>
+
+    <div class="xp-bar-wrap">
+      <div class="xp-header">
+        <span id="lvText">LV. 1</span>
+        <span id="xpText">0 / 10 XP</span>
+      </div>
+      <div class="xp-track"><div class="xp-fill" id="xpFill"></div></div>
+    </div>
+
+    <div class="deck-box">
+      <div class="deck-title">🔫 현재 장착된 탄환 & 충돌 속성</div>
+      <div class="deck-badges" id="deckBadges"></div>
+    </div>
+
+    <div class="control-group">
+      <div style="color: #cbd5e0; font-weight: 600;">🔍 실시간 충돌 판정 시각화</div>
+      <label>
+        <span>1. 반사 법선 벡터 (Normal) 표시</span>
+        <input type="checkbox" id="chkNormal" checked>
+      </label>
+      <label>
+        <span>2. 관통(Trigger) & 광역 폭발 반경</span>
+        <input type="checkbox" id="chkSpecial" checked>
+      </label>
+      <label>
+        <span>3. 오토 터렛 타겟팅 레이저</span>
+        <input type="checkbox" id="chkAim" checked>
+      </label>
+    </div>
+
+    <div class="control-group">
+      <div style="display:flex; justify-content:space-between;">
+        <span>물리 서브스텝 (고속 터널링 방지)</span>
+        <span id="substepVal" style="color:#4fd1c5; font-weight:bold;">6x</span>
+      </div>
+      <input type="range" id="substepSlider" min="1" max="12" value="6">
+    </div>
+
+    <div class="theory-box">
+      <strong>💡 자동 진행 & 로그라이크 충돌 학습 포인트</strong><br>
+      • <strong>Auto-Aim:</strong> 가장 아래로 내려온 위협 벽돌을 자동 추적.<br>
+      • <strong>Rigid Bounce:</strong> 일반/분열탄의 법선 벡터 반사.<br>
+      • <strong>Trigger Overlap:</strong> 관통탄은 반사 없이 통과하며 다단 히트.<br>
+      • <strong>Area Query:</strong> 폭발탄은 충돌점 반경 내 AABB 일괄 탐색.
+    </div>
+
+    <div class="btn-row">
+      <button id="btnPause" class="btn-pause">⏸ 일시정지</button>
+      <button id="btnReset">🔄 처음부터 다시</button>
+    </div>
+  </div>
+
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+const overlay = document.getElementById('roguelikeOverlay');
+const cardContainer = document.getElementById('cardContainer');
+const waveText = document.getElementById('waveText');
+const scoreText = document.getElementById('scoreText');
+const lvText = document.getElementById('lvText');
+const xpText = document.getElementById('xpText');
+const xpFill = document.getElementById('xpFill');
+const deckBadges = document.getElementById('deckBadges');
+
+const chkNormal = document.getElementById('chkNormal');
+const chkSpecial = document.getElementById('chkSpecial');
+const chkAim = document.getElementById('chkAim');
+const substepSlider = document.getElementById('substepSlider');
+const substepVal = document.getElementById('substepVal');
+const btnPause = document.getElementById('btnPause');
+const btnReset = document.getElementById('btnReset');
+
+// 게임 상수
+const COLS = 7;
+const PADDING = 6;
+const BRICK_W = (canvas.width - PADDING * (COLS + 1)) / COLS;
+const BRICK_H = 38;
+const TURRET_POS = { x: canvas.width / 2, y: canvas.height - 55 };
+const DEADLINE_Y = canvas.height - 105;
+
+// 상태 변수
+let gameState = 'PLAYING'; // PLAYING, LEVELUP, PAUSED, GAMEOVER
+let frameCount = 0;
+let wave = 1;
+let destroyedCount = 0;
+let level = 1;
+let xp = 0;
+let nextXp = 8;
+
+// 터렛 및 플레이어 스탯
+let stats = {
+  fireInterval: 26,     // 발사 주기 (프레임)
+  ballSpeed: 9.5,       // 탄속
+  baseDamage: 1,        // 기본 데미지
+  multiShot: 1,         // 동시 발사 갈래 수
+  pierceChance: 0,      // 관통 확률 (Trigger 충돌)
+  bombChance: 0,        // 폭발 확률 (Area 충돌)
+  splitChance: 0,       // 분열 확률 (벡터 회전 복제)
+  lightningChance: 0,   // 연쇄 번개 확률 (최근접 탐색)
+  descentSpeed: 0.22    // 벽돌 자동 하강 속도 (px/frame)
+};
+
+let fireTimer = 0;
+let spawnTimer = 0;
+let turretAngle = -Math.PI / 2;
+
+let bricks = [];
+let balls = [];
+let effects = []; // 충돌 법선, 폭발 원, 번개 선 등 시각화
+
+// 로그라이크 업그레이드 풀
+const UPGRADE_POOL = [
+  {
+    id: 'multishot', icon: '🔱', name: '멀티 샷 +1',
+    tag: '발사체 증식',
+    desc: '터렛이 한 번에 발사하는 공의 갈래가 1개 추가됩니다.',
+    apply: () => { stats.multiShot++; }
+  },
+  {
+    id: 'pierce', icon: '⚡', name: '관통탄 강화 (+25%)',
+    tag: 'Trigger 충돌 (반사 생략)',
+    desc: '벽돌에 튕기지 않고 그대로 뚫고 지나가며 뒷열까지 연속 타격합니다.',
+    apply: () => { stats.pierceChance = Math.min(1, stats.pierceChance + 0.25); }
+  },
+  {
+    id: 'bomb', icon: '💥', name: '폭발탄 강화 (+25%)',
+    tag: 'Circle Area 광역 판정',
+    desc: '충돌 지점 반경 75px 내의 모든 주변 벽돌에 광역 폭발 데미지를 줍니다.',
+    apply: () => { stats.bombChance = Math.min(1, stats.bombChance + 0.25); }
+  },
+  {
+    id: 'split', icon: '🧬', name: '분열탄 강화 (+25%)',
+    tag: '반사 벡터 회전 복제',
+    desc: '첫 벽돌 충돌 시 좌우 30도 각도로 분열된 미니 공 2개를 생성합니다.',
+    apply: () => { stats.splitChance = Math.min(1, stats.splitChance + 0.25); }
+  },
+  {
+    id: 'lightning', icon: '⛓️', name: '연쇄 번개 (+25%)',
+    tag: 'Nearest Neighbor 탐색',
+    desc: '충돌한 벽돌에서 가장 가까운 주변 벽돌 2개에 전기를 전이시킵니다.',
+    apply: () => { stats.lightningChance = Math.min(1, stats.lightningChance + 0.25); }
+  },
+  {
+    id: 'firerate', icon: '🔥', name: '연사 속도 & 탄속 증가',
+    tag: '물리 프레임 밀도 상승',
+    desc: '발사 간격이 22% 빨라지고 공의 이동 속도가 증가합니다.',
+    apply: () => {
+      stats.fireInterval = Math.max(6, Math.floor(stats.fireInterval * 0.78));
+      stats.ballSpeed = Math.min(15, stats.ballSpeed + 1.0);
+    }
+  },
+  {
+    id: 'damage', icon: '💎', name: '탄환 공격력 +1',
+    tag: '충돌 데미지 증폭',
+    desc: '모든 공의 기본 충돌 데미지가 +1 증가합니다.',
+    apply: () => { stats.baseDamage += 1; }
+  }
+];
+
+substepSlider.addEventListener('input', (e) => {
+  substepVal.textContent = e.target.value + 'x';
+});
+
+btnPause.addEventListener('click', () => {
+  if (gameState === 'PLAYING') {
+    gameState = 'PAUSED';
+    btnPause.textContent = '▶ 계속하기';
+  } else if (gameState === 'PAUSED') {
+    gameState = 'PLAYING';
+    btnPause.textContent = '⏸ 일시정지';
+  }
+});
+
+btnReset.addEventListener('click', initGame);
+
+function initGame() {
+  gameState = 'PLAYING';
+  frameCount = 0;
+  wave = 1;
+  destroyedCount = 0;
+  level = 1;
+  xp = 0;
+  nextXp = 8;
+
+  stats = {
+    fireInterval: 26,
+    ballSpeed: 9.5,
+    baseDamage: 1,
+    multiShot: 1,
+    pierceChance: 0,
+    bombChance: 0,
+    splitChance: 0,
+    lightningChance: 0,
+    descentSpeed: 0.22
+  };
+
+  bricks = [];
+  balls = [];
+  effects = [];
+  fireTimer = 0;
+  spawnTimer = 0;
+  overlay.classList.remove('active');
+  btnPause.textContent = '⏸ 일시정지';
+
+  // 초기 벽돌 3줄 배치
+  spawnBrickRow(35);
+  spawnBrickRow(35 + BRICK_H + PADDING);
+  updateUI();
+}
+
+function updateUI() {
+  waveText.textContent = `Wave ${wave}`;
+  scoreText.textContent = destroyedCount;
+  lvText.textContent = `LV. ${level}`;
+  xpText.textContent = `${xp} / ${nextXp} XP`;
+  xpFill.style.width = `${Math.min(100, (xp / nextXp) * 100)}%`;
+
+  // 덱 배지 업데이트
+  const badges = [
+    `<span class="badge" style="background:#2b6cb0;color:#fff;">기본 DMG ${stats.baseDamage}</span>`,
+    `<span class="badge" style="background:#2c7a7b;color:#fff;">갈래 x${stats.multiShot}</span>`
+  ];
+  if (stats.pierceChance > 0) badges.push(`<span class="badge" style="background:#319795;color:#fff;">관통 ${Math.round(stats.pierceChance*100)}%</span>`);
+  if (stats.bombChance > 0) badges.push(`<span class="badge" style="background:#c53030;color:#fff;">폭발 ${Math.round(stats.bombChance*100)}%</span>`);
+  if (stats.splitChance > 0) badges.push(`<span class="badge" style="background:#805ad5;color:#fff;">분열 ${Math.round(stats.splitChance*100)}%</span>`);
+  if (stats.lightningChance > 0) badges.push(`<span class="badge" style="background:#d69e2e;color:#1a202c;">연쇄 ${Math.round(stats.lightningChance*100)}%</span>`);
+  deckBadges.innerHTML = badges.join('');
+}
+
+// 상단에서 새로운 벽돌 줄 생성
+function spawnBrickRow(yPos = -BRICK_H) {
+  for (let c = 0; c < COLS; c++) {
+    if (Math.random() < 0.72) {
+      const isHeavy = Math.random() < 0.22;
+      const baseHp = Math.ceil(wave * 1.4);
+      const hp = isHeavy ? baseHp * 2 : baseHp;
+      bricks.push({
+        x: PADDING + c * (BRICK_W + PADDING),
+        y: yPos,
+        w: BRICK_W,
+        h: BRICK_H,
+        hp: hp,
+        maxHp: hp,
+        hitFlash: 0
+      });
+    }
+  }
+}
+
+// 경험치 획득 및 레벨업 트리거
+function gainXp(amount) {
+  xp += amount;
+  if (xp >= nextXp) {
+    xp -= nextXp;
+    level++;
+    nextXp = Math.floor(nextXp * 1.35) + 4;
+    openRoguelikeMenu();
+  }
+  updateUI();
+}
+
+function openRoguelikeMenu() {
+  gameState = 'LEVELUP';
+  // 무작위 3개 카드 추출
+  const shuffled = [...UPGRADE_POOL].sort(() => 0.5 - Math.random());
+  const choices = shuffled.slice(0, 3);
+
+  cardContainer.innerHTML = '';
+  choices.forEach(item => {
+    const card = document.createElement('div');
+    card.className = 'rl-card';
+    card.innerHTML = `
+      <div class="card-icon">${item.icon}</div>
+      <div class="card-info">
+        <div class="card-tag">${item.tag}</div>
+        <div class="card-name">${item.name}</div>
+        <div class="card-desc">${item.desc}</div>
+      </div>
+    `;
+    card.onclick = () => {
+      item.apply();
+      updateUI();
+      overlay.classList.remove('active');
+      gameState = 'PLAYING';
+    };
+    cardContainer.appendChild(card);
+  });
+
+  overlay.classList.add('active');
+}
+
+// 오토 타겟팅 알고리즘: 가장 위협적인(아래쪽에 있는) 벽돌 조준
+function updateAutoAim() {
+  if (bricks.length === 0) {
+    turretAngle = -Math.PI / 2 + Math.sin(frameCount * 0.04) * 0.5;
+    return;
+  }
+
+  // y좌표가 가장 큰(하단에 가까운) 벽돌 우선 탐색
+  let target = bricks[0];
+  for (const b of bricks) {
+    if (b.y > target.y) target = b;
+  }
+
+  const tx = target.x + target.w / 2;
+  const ty = target.y + target.h / 2;
+  const desiredAngle = Math.atan2(ty - TURRET_POS.y, tx - TURRET_POS.x);
+  
+  // 약간의 스윕(좌우 흔들림)을 더해 연쇄 반사각 유도
+  const sweep = Math.sin(frameCount * 0.045) * 0.18;
+  turretAngle = desiredAngle + sweep;
+}
+
+// 자동 발사 로직
+function fireBalls() {
+  const spread = 0.14; // 멀티샷 갈래 간격 (라디안)
+  const startOffset = -((stats.multiShot - 1) * spread) / 2;
+
+  for (let i = 0; i < stats.multiShot; i++) {
+    const angle = turretAngle + startOffset + i * spread;
+    
+    // 발사 시 확률에 따라 특수 탄환 속성 부여
+    let type = 'NORMAL';
+    const roll = Math.random();
+    if (roll < stats.pierceChance) type = 'PIERCE';
+    else if (roll < stats.pierceChance + stats.bombChance) type = 'BOMB';
+    else if (roll < stats.pierceChance + stats.bombChance + stats.splitChance) type = 'SPLIT';
+
+    balls.push({
+      x: TURRET_POS.x,
+      y: TURRET_POS.y,
+      vx: Math.cos(angle) * stats.ballSpeed,
+      vy: Math.sin(angle) * stats.ballSpeed,
+      r: 6,
+      type: type,
+      damage: stats.baseDamage,
+      isMini: false,
+      hitCooldown: new Map(), // 관통탄 중복 히트 방지용
+      bounces: 0
+    });
+  }
+}
+
+// Circle vs AABB 충돌 처리 및 특수 효과 분기
+function handleBallBrickCollision(ball, brick) {
+  const closestX = Math.max(brick.x, Math.min(ball.x, brick.x + brick.w));
+  const closestY = Math.max(brick.y, Math.min(ball.y, brick.y + brick.h));
+
+  const dx = ball.x - closestX;
+  const dy = ball.y - closestY;
+  const distSq = dx * dx + dy * dy;
+
+  if (distSq >= ball.r * ball.r) return false;
+
+  const dist = Math.sqrt(distSq);
+  const nx = dist > 0.0001 ? dx / dist : 0;
+  const ny = dist > 0.0001 ? dy / dist : -1;
+
+  // 1. 관통탄 (Trigger Overlap: 물리 반사 생략)
+  if (ball.type === 'PIERCE') {
+    if (!ball.hitCooldown.has(brick)) {
+      ball.hitCooldown.set(brick, 15);
+      damageBrick(brick, ball.damage);
+      effects.push({ type: 'PIERCE', x: closestX, y: closestY, life: 1.0 });
+    }
+    return true;
+  }
+
+  // 2. 일반/폭발/분열탄 (Rigid Body 반사)
+  const overlap = ball.r - dist;
+  ball.x += nx * overlap;
+  ball.y += ny * overlap;
+
+  const dot = ball.vx * nx + ball.vy * ny;
+  if (dot < 0) {
+    ball.vx = ball.vx - 2 * dot * nx;
+    ball.vy = ball.vy - 2 * dot * ny;
+    ball.bounces++;
+  }
+
+  // 법선 벡터 시각화 기록
+  effects.push({ type: 'NORMAL', x: closestX, y: closestY, nx, ny, life: 1.0 });
+  damageBrick(brick, ball.damage);
+
+  // 3. 폭발탄 특수 판정 (Circle Area Query)
+  if (ball.type === 'BOMB') {
+    const blastR = 75;
+    effects.push({ type: 'BOMB', x: closestX, y: closestY, r: blastR, life: 1.0 });
+    bricks.forEach(other => {
+      if (other !== brick) {
+        const ox = other.x + other.w / 2;
+        const oy = other.y + other.h / 2;
+        if (Math.hypot(ox - closestX, oy - closestY) <= blastR) {
+          damageBrick(other, Math.ceil(ball.damage * 0.8));
+        }
+      }
+    });
+  }
+
+  // 4. 분열탄 특수 판정 (2D 회전 행렬로 벡터 분열)
+  if (ball.type === 'SPLIT' && !ball.isMini) {
+    ball.type = 'NORMAL'; // 1회만 분열
+    [-0.45, 0.45].forEach(rot => {
+      const cos = Math.cos(rot), sin = Math.sin(rot);
+      balls.push({
+        x: ball.x, y: ball.y,
+        vx: ball.vx * cos - ball.vy * sin,
+        vy: ball.vx * sin + ball.vy * cos,
+        r: 4.5, type: 'NORMAL', damage: Math.max(1, Math.floor(ball.damage * 0.7)),
+        isMini: true, hitCooldown: new Map(), bounces: 0
+      });
+    });
+  }
+
+  // 5. 연쇄 번개 패시브 (Nearest Neighbor 탐색)
+  if (!ball.isMini && Math.random() < stats.lightningChance) {
+    triggerChainLightning(brick, ball.damage);
+  }
+
+  return true;
+}
+
+function triggerChainLightning(sourceBrick, dmg) {
+  const sx = sourceBrick.x + sourceBrick.w / 2;
+  const sy = sourceBrick.y + sourceBrick.h / 2;
+
+  // 거리순 정렬 후 가까운 벽돌 2개 타격
+  const neighbors = bricks
+    .filter(b => b !== sourceBrick && b.hp > 0)
+    .map(b => ({ b, d: Math.hypot((b.x + b.w/2) - sx, (b.y + b.h/2) - sy) }))
+    .filter(item => item.d < 140)
+    .sort((a, b) => a.d - b.d)
+    .slice(0, 2);
+
+  neighbors.forEach(n => {
+    effects.push({
+      type: 'LIGHTNING',
+      x1: sx, y1: sy,
+      x2: n.b.x + n.b.w / 2, y2: n.b.y + n.b.h / 2,
+      life: 1.0
+    });
+    damageBrick(n.b, dmg);
+  });
+}
+
+function damageBrick(brick, amount) {
+  if (brick.hp <= 0) return;
+  brick.hp -= amount;
+  brick.hitFlash = 1.0;
+  if (brick.hp <= 0) {
+    destroyedCount++;
+    gainXp(1);
+  }
+}
+
+// 메인 업데이트 루프
+function update() {
+  if (gameState !== 'PLAYING') return;
+  frameCount++;
+
+  // 웨이브 및 난이도 점진적 상승
+  if (frameCount % 600 === 0) {
+    wave++;
+    stats.descentSpeed = Math.min(0.65, stats.descentSpeed + 0.03);
+    updateUI();
+  }
+
+  // 벽돌 자동 하강 및 신규 스폰
+  bricks.forEach(b => {
+    b.y += stats.descentSpeed;
+    if (b.hitFlash > 0) b.hitFlash -= 0.12;
+  });
+
+  // 최상단 벽돌이 일정 간격 내려오면 새 줄 생성
+  const highestY = bricks.length > 0 ? Math.min(...bricks.map(b => b.y)) : 100;
+  if (highestY > PADDING + 6) {
+    spawnBrickRow(-BRICK_H);
+  }
+
+  // 데드라인 도달 체크 (게임 오버)
+  if (bricks.some(b => b.y + b.h >= DEADLINE_Y)) {
+    gameState = 'GAMEOVER';
+    return;
+  }
+
+  // 오토 조준 및 자동 발사
+  updateAutoAim();
+  fireTimer++;
+  if (fireTimer >= stats.fireInterval) {
+    fireTimer = 0;
+    fireBalls();
+  }
+
+  // 물리 서브스텝 연산
+  const substeps = parseInt(substepSlider.value);
+  const dt = 1 / substeps;
+
+  for (let s = 0; s < substeps; s++) {
+    for (let i = balls.length - 1; i >= 0; i--) {
+      const b = balls[i];
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+
+      // 관통탄 쿨다운 감소
+      if (s === 0 && b.hitCooldown.size > 0) {
+        for (const [k, v] of b.hitCooldown.entries()) {
+          if (v <= 1) b.hitCooldown.delete(k);
+          else b.hitCooldown.set(k, v - 1);
+        }
+      }
+
+      // 좌우 벽 반사
+      if (b.x - b.r < 0) { b.x = b.r; b.vx *= -1; b.bounces++; }
+      else if (b.x + b.r > canvas.width) { b.x = canvas.width - b.r; b.vx *= -1; b.bounces++; }
+
+      // 천장 반사
+      if (b.y - b.r < 0) { b.y = b.r; b.vy *= -1; b.bounces++; }
+
+      // 벽돌 충돌 체크
+      for (let j = bricks.length - 1; j >= 0; j--) {
+        handleBallBrickCollision(b, bricks[j]);
+      }
+
+      // 파괴된 벽돌 정리
+      bricks = bricks.filter(br => br.hp > 0);
+
+      // 하단 이탈 또는 과도한 반사(6회 이상) 시 소멸
+      if (b.y > canvas.height + 15 || b.bounces > 6) {
+        balls.splice(i, 1);
+      }
+    }
+  }
+
+  // 시각 효과 페이드아웃
+  effects.forEach(ef => ef.life -= 0.045);
+  effects = effects.filter(ef => ef.life > 0);
+}
+
+// 렌더링 루프
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // 데드라인 경고선
+  ctx.save();
+  ctx.strokeStyle = 'rgba(245, 101, 101, 0.55)';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([8, 6]);
+  ctx.beginPath();
+  ctx.moveTo(0, DEADLINE_Y);
+  ctx.lineTo(canvas.width, DEADLINE_Y);
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(245, 101, 101, 0.6)';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.fillText('DANGER LINE', 10, DEADLINE_Y - 6);
+  ctx.restore();
+
+  // 벽돌 그리기
+  bricks.forEach(b => {
+    const ratio = Math.min(1, b.hp / (wave * 2.5));
+    const hue = 205 - ratio * 185;
+    ctx.fillStyle = b.hitFlash > 0 ? '#ffffff' : `hsl(${hue}, 72%, 50%)`;
+    
+    ctx.beginPath();
+    ctx.roundRect(b.x, b.y, b.w, b.h, 6);
+    ctx.fill();
+
+    ctx.fillStyle = b.hitFlash > 0 ? '#1a202c' : '#ffffff';
+    ctx.font = 'bold 14px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(b.hp, b.x + b.w / 2, b.y + b.h / 2);
+  });
+
+  // 오토 터렛 조준 레이저
+  if (chkAim.checked && gameState === 'PLAYING') {
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(TURRET_POS.x, TURRET_POS.y);
+    ctx.lineTo(
+      TURRET_POS.x + Math.cos(turretAngle) * 160,
+      TURRET_POS.y + Math.sin(turretAngle) * 160
+    );
+    ctx.strokeStyle = 'rgba(99, 179, 237, 0.25)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([4, 4]);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // 충돌 물리 디버그 & 이펙트 렌더링
+  effects.forEach(ef => {
+    if (ef.type === 'NORMAL' && chkNormal.checked) {
+      ctx.beginPath();
+      ctx.moveTo(ef.x, ef.y);
+      ctx.lineTo(ef.x + ef.nx * 24, ef.y + ef.ny * 24);
+      ctx.strokeStyle = `rgba(72, 187, 120, ${ef.life})`;
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+    } else if (ef.type === 'PIERCE' && chkSpecial.checked) {
+      ctx.beginPath();
+      ctx.arc(ef.x, ef.y, 8, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(79, 209, 197, ${ef.life})`;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    } else if (ef.type === 'BOMB' && chkSpecial.checked) {
+      ctx.beginPath();
+      ctx.arc(ef.x, ef.y, ef.r * (1.15 - ef.life * 0.15), 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(245, 101, 101, ${ef.life * 0.25})`;
+      ctx.fill();
+      ctx.strokeStyle = `rgba(252, 129, 129, ${ef.life})`;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    } else if (ef.type === 'LIGHTNING' && chkSpecial.checked) {
+      ctx.beginPath();
+      ctx.moveTo(ef.x1, ef.y1);
+      ctx.lineTo(ef.x2, ef.y2);
+      ctx.strokeStyle = `rgba(246, 224, 94, ${ef.life})`;
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+    }
+  });
+
+  // 탄환(공) 그리기
+  balls.forEach(b => {
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+    if (b.type === 'PIERCE') ctx.fillStyle = '#4fd1c5';
+    else if (b.type === 'BOMB') ctx.fillStyle = '#fc8181';
+    else if (b.type === 'SPLIT') ctx.fillStyle = '#b794f4';
+    else ctx.fillStyle = '#fbd38d';
+    ctx.fill();
+  });
+
+  // 오토 터렛 본체 그리기
+  ctx.save();
+  ctx.translate(TURRET_POS.x, TURRET_POS.y);
+  ctx.rotate(turretAngle);
+  ctx.fillStyle = '#4a5568';
+  ctx.fillRect(0, -6, 24, 12);
+  ctx.restore();
+
+  ctx.beginPath();
+  ctx.arc(TURRET_POS.x, TURRET_POS.y, 16, 0, Math.PI * 2);
+  ctx.fillStyle = '#3182ce';
+  ctx.fill();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = '#90cdf4';
+  ctx.stroke();
+
+  // 일시정지 / 게임 오버 오버레이
+  if (gameState === 'PAUSED' || gameState === 'GAMEOVER') {
+    ctx.fillStyle = 'rgba(15, 17, 26, 0.85)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.textAlign = 'center';
+    if (gameState === 'PAUSED') {
+      ctx.fillStyle = '#63b3ed';
+      ctx.font = 'bold 28px sans-serif';
+      ctx.fillText('PAUSED', canvas.width / 2, canvas.height / 2);
+    } else {
+      ctx.fillStyle = '#fc8181';
+      ctx.font = 'bold 32px sans-serif';
+      ctx.fillText('GAME OVER', canvas.width / 2, canvas.height / 2 - 25);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '16px sans-serif';
+      ctx.fillText(`도달 레벨: LV.${level}  |  처치 벽돌: ${destroyedCount}개`, canvas.width / 2, canvas.height / 2 + 15);
+    }
+  }
+}
+
+function loop() {
+  update();
+  draw();
+  requestAnimationFrame(loop);
+}
+
+initGame();
+loop();
+</script>
+</body>
+</html>
