@@ -21,11 +21,11 @@
 | 2026-11-27 | 자료구조 알고리즘 | [자료구조 알고리즘](./docs/개발일지/20261127/자료구조%20알고리즘.md) | |
 | 2026-11-30 | 테트리스 구현 | [개발일지 폴더](./docs/개발일지/20261130/) | |
 | 2026-11-30 | 콘솔엔진0.3구현 | [변경 기록](./Myengine/ConsoleEngine/CHANGELOG.md) | |
-| 2026-11-30 | 플랫포머 게임 분석 | [코요테 점프](docs/개발일지/게임분석실습/플랫포머/template/game-analysis.md) | |
-| 2026-11-30 | 콘솔엔진| [코요테 점프](docs/개발일지/게임분석실습/플랫포머/template/game-analysis.md) | |
-| 2026-11-30 | 콘솔엔진| [인풋기능추가](@CSharpcourse\Myengine\ConsoleEngine\CHANGELOG.md)| |
-| 2026-12-02 | 장면 전환| [포켓몬스터 분석](docs/개발일지/게임분석실습/포켓몬스터/SceneFlow.md)| |
-| 2026-12-07 | 콘솔 애니메이션 게임 구현 | [ConsoleAnimation](docs\mygame_mk.1\template\game-analysis.md)| |
+| 2026-11-30 | 플랫포머 게임 분석 | [코요테 점프](./docs/개발일지/게임분석실습/플랫포머/template/game-analysis.md) | |
+| 2026-11-30 | 콘솔엔진| [코요테 점프](./docs/개발일지/게임분석실습/플랫포머/template/game-analysis.md) | |
+| 2026-11-30 | 콘솔엔진| [인풋기능추가](./@CSharpcourse/Myengine/ConsoleEngine/CHANGELOG.md)| |
+| 2026-12-02 | 장면 전환| [포켓몬스터 분석](./docs/개발일지/게임분석실습/포켓몬스터/SceneFlow.md)| |
+| 2026-12-07 | 콘솔 애니메이션 게임 구현 | [ConsoleAnimation](./docs/mygame_mk.1/template/game-analysis.md)| |
 
 ## 바로가기
 ![flow chart](assets/game_loop_flowchart.svg)
