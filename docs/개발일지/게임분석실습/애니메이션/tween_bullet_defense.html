@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>TWEEN BULLET DEFENSE</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  body {
+    background-color: #090a0f;
+    color: #fff;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    overflow: hidden;
+  }
+  #top-bar {
+    width: 800px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    padding: 10px 18px;
+    background: #131624;
+    border: 1px solid #2a314d;
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+  }
+  .hud-text { font-size: 16px; font-weight: 700; letter-spacing: 0.5px; }
+  .hp-color { color: #ff2a6d; }
+  .score-color { color: #f9c80e; }
+  .wave-color { color: #05d9e8; }
+  #download-btn {
+    background: linear-gradient(135deg, #05d9e8, #0077ff);
+    color: #fff;
+    border: none;
+    padding: 8px 16px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: transform 0.15s, filter 0.15s;
+  }
+  #download-btn:hover { filter: brightness(1.15); transform: translateY(-1px); }
+  #download-btn:active { transform: scale(0.96); }
+  #game-wrapper {
+    position: relative;
+    width: 800px;
+    height: 600px;
+    border: 2px solid #2a314d;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 0 30px rgba(5, 217, 232, 0.15);
+    background: radial-gradient(circle at center, #14192d 0%, #090a0f 100%);
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  #overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(9, 10, 15, 0.88);
+    backdrop-filter: blur(4px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px;
+  }
+  #overlay h1 {
+    font-size: 40px;
+    background: linear-gradient(90deg, #05d9e8, #ff2a6d);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 14px;
+    letter-spacing: 2px;
+  }
+  #overlay p {
+    font-size: 15px;
+    color: #b0b8d1;
+    margin-bottom: 28px;
+    line-height: 1.7;
+  }
+  #start-btn {
+    background: #ff2a6d;
+    color: #fff;
+    border: none;
+    padding: 14px 36px;
+    font-size: 18px;
+    font-weight: 700;
+    border-radius: 30px;
+    cursor: pointer;
+    box-shadow: 0 0 20px rgba(255, 42, 109, 0.5);
+    transition: transform 0.2s, background 0.2s;
+  }
+  #start-btn:hover { background: #05d9e8; color: #090a0f; transform: scale(1.05); }
+</style>
+</head>
+<body>
+
+<div id="top-bar">
+  <div class="hud-text hp-color">CORE HP: <span id="hp-val">100</span>%</div>
+  <div class="hud-text wave-color">WAVE: <span id="wave-val">1</span></div>
+  <div class="hud-text score-color">SCORE: <span id="score-val">0</span></div>
+  <button id="download-btn" onclick="downloadHTML()">HTML 파일 다운로드</button>
+</div>
+
+<div id="game-wrapper">
+  <canvas id="gameCanvas" width="800" height="600"></canvas>
+  <div id="overlay">
+    <h1 id="overlay-title">TWEEN BULLET DEFENSE</h1>
+    <p id="overlay-desc">
+      [이동] 방향키 또는 WASD &nbsp;|&nbsp; [사격] 마우스 좌클릭 (자동 연사) &nbsp;|&nbsp; [EMP 파동] 스페이스바<br>
+      모든 기체 움직임, 탄막 가감속, 피격 반동 및 폭발이 <b>Tween Easing 보간 엔진</b>으로 구동됩니다.
+    </p>
+    <button id="start-btn" onclick="startGame()">GAME START</button>
+  </div>
+</div>
+
+<script>
+// 1. HTML 자체 다운로드 기능
+function downloadHTML() {
+  const htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+  const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "tween_bullet_defense.html";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// 2. 커스텀 Tween 애니메이션 엔진 (Easing 함수 및 트윈 매니저)
+const Easing = {
+  linear: t => t,
+  easeOutQuad: t => t * (2 - t),
+  easeInOutQuad: t => t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t,
+  easeOutCubic: t => (--t) * t * t + 1,
+  easeInCubic: t => t * t * t,
+  easeOutExpo: t => t === 1 ? 1 : 1 - Math.pow(2, -10 * t),
+  easeOutElastic: t => {
+    const c4 = (2 * Math.PI) / 3;
+    return t === 0 ? 0 : t === 1 ? 1 : Math.pow(2, -10 * t) * Math.sin((t * 10 - 0.75) * c4) + 1;
+  },
+  easeOutBack: t => {
+    const c1 = 1.70158;
+    const c3 = c1 + 1;
+    return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+  }
+};
+
+class TweenManager {
+  constructor() {
+    this.tweens = [];
+  }
+  to(target, props, duration, easeName = 'easeOutQuad', onComplete = null) {
+    const startProps = {};
+    for (const key in props) {
+      startProps[key] = target[key];
+    }
+    const tween = {
+      target,
+      startProps,
+      endProps: props,
+      duration,
+      elapsed: 0,
+      ease: Easing[easeName] || Easing.linear,
+      onComplete
+    };
+    this.tweens.push(tween);
+    return tween;
+  }
+  update(dt) {
+    for (let i = this.tweens.length - 1; i >= 0; i--) {
+      const tw = this.tweens[i];
+      tw.elapsed += dt;
+      const progress = Math.min(1, tw.elapsed / tw.duration);
+      const eased = tw.ease(progress);
+      for (const key in tw.endProps) {
+        tw.target[key] = tw.startProps[key] + (tw.endProps[key] - tw.startProps[key]) * eased;
+      }
+      if (progress >= 1) {
+        if (tw.onComplete) tw.onComplete();
+        this.tweens.splice(i, 1);
+      }
+    }
+  }
+  clear() {
+    this.tweens = [];
+  }
+}
+
+const tweens = new TweenManager();
+
+// 3. 게임 상태 및 변수 설정
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+let gameState = 'MENU';
+let score = 0;
+let coreHp = 100;
+let wave = 1;
+let lastTime = 0;
+let gameTime = 0;
+let spawnTimer = 0;
+let waveTimer = 0;
+let bombCooldown = 0;
+
+// 화면 흔들림 & 플래시 트윈 객체
+const camera = { shakeX: 0, shakeY: 0, flashAlpha: 0 };
+
+const keys = {};
+const mouse = { x: 400, y: 300, down: false };
+
+window.addEventListener('keydown', e => {
+  keys[e.code] = true;
+  if (e.code === 'Space' && gameState === 'PLAYING') triggerBomb();
+});
+window.addEventListener('keyup', e => keys[e.code] = false);
+canvas.addEventListener('mousemove', e => {
+  const rect = canvas.getBoundingClientRect();
+  mouse.x = (e.clientX - rect.left) * (canvas.width / rect.width);
+  mouse.y = (e.clientY - rect.top) * (canvas.height / rect.height);
+});
+canvas.addEventListener('mousedown', () => mouse.down = true);
+window.addEventListener('mouseup', () => mouse.down = false);
+
+let player = {};
+let bullets = [];
+let enemyBullets = [];
+let enemies = [];
+let effects = [];
+let coreTowers = [];
+let stars = [];
+
+for (let i = 0; i < 65; i++) {
+  stars.push({
+    x: Math.random() * 800,
+    y: Math.random() * 600,
+    speed: 30 + Math.random() * 90,
+    r: Math.random() > 0.75 ? 2 : 1.2,
+    alpha: 0.3 + Math.random() * 0.7
+  });
+}
+
+function triggerScreenShake(intensity = 8) {
+  camera.shakeX = (Math.random() - 0.5) * intensity * 2;
+  camera.shakeY = (Math.random() - 0.5) * intensity * 2;
+  tweens.to(camera, { shakeX: 0, shakeY: 0 }, 0.25, 'easeOutElastic');
+}
+
+function spawnRingEffect(x, y, maxRadius, color, duration = 0.4) {
+  const ring = { x, y, r: 4, alpha: 1, color, lineWidth: 4 };
+  effects.push(ring);
+  tweens.to(ring, { r: maxRadius, alpha: 0, lineWidth: 0.5 }, duration, 'easeOutExpo', () => {
+    const idx = effects.indexOf(ring);
+    if (idx > -1) effects.splice(idx, 1);
+  });
+}
+
+function spawnParticleBurst(x, y, color, count = 10) {
+  for (let i = 0; i < count; i++) {
+    const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+    const dist = 25 + Math.random() * 55;
+    const p = {
+      x, y,
+      r: 3 + Math.random() * 3,
+      alpha: 1,
+      color
+    };
+    effects.push(p);
+    tweens.to(p, {
+      x: x + Math.cos(angle) * dist,
+      y: y + Math.sin(angle) * dist,
+      r: 0.2,
+      alpha: 0
+    }, 0.35 + Math.random() * 0.2, 'easeOutCubic', () => {
+      const idx = effects.indexOf(p);
+      if (idx > -1) effects.splice(idx, 1);
+    });
+  }
+}
+
+function startGame() {
+  tweens.clear();
+  score = 0;
+  coreHp = 100;
+  wave = 1;
+  gameTime = 0;
+  spawnTimer = 0;
+  waveTimer = 0;
+  bombCooldown = 0;
+  bullets = [];
+  enemyBullets = [];
+  enemies = [];
+  effects = [];
+  camera.shakeX = 0;
+  camera.shakeY = 0;
+  camera.flashAlpha = 0;
+
+  player = {
+    x: 400,
+    y: 480,
+    scaleX: 0.1,
+    scaleY: 0.1,
+    tilt: 0,
+    speed: 280,
+    fireTimer: 0,
+    invuln: 0
+  };
+  // 플레이어 등장 Elastic Tween
+  tweens.to(player, { scaleX: 1, scaleY: 1 }, 0.6, 'easeOutElastic');
+
+  // 하단 코어 타워 초기화 및 호흡(Pulse) Tween 루프
+  coreTowers = [];
+  for (let x = 80; x <= 720; x += 160) {
+    const tower = { x, y: 572, pulse: 1 };
+    coreTowers.push(tower);
+    startTowerPulse(tower);
+  }
+
+  updateHUD();
+  document.getElementById('overlay').style.display = 'none';
+  gameState = 'PLAYING';
+}
+
+function startTowerPulse(tower) {
+  if (gameState !== 'PLAYING' && gameState !== 'MENU') return;
+  tweens.to(tower, { pulse: 1.25 }, 0.7, 'easeInOutQuad', () => {
+    tweens.to(tower, { pulse: 1.0 }, 0.7, 'easeInOutQuad', () => {
+      if (coreTowers.includes(tower)) startTowerPulse(tower);
+    });
+  });
+}
+
+function gameOver() {
+  gameState = 'GAMEOVER';
+  triggerScreenShake(16);
+  document.getElementById('overlay-title').innerText = 'DEFENSE FAILED';
+  document.getElementById('overlay-desc').innerHTML = `최종 도달 웨이브: WAVE ${wave} &nbsp;|&nbsp; 최종 점수: ${score}점<br>다시 도전하여 코어를 방어하세요!`;
+  document.getElementById('start-btn').innerText = 'RETRY';
+  document.getElementById('overlay').style.display = 'flex';
+}
+
+function updateHUD() {
+  document.getElementById('hp-val').innerText = Math.max(0, coreHp);
+  document.getElementById('wave-val').innerText = wave;
+  document.getElementById('score-val').innerText = score;
+}
+
+// 특수탄 (EMP 파동)
+function triggerBomb() {
+  if (bombCooldown > 0) return;
+  bombCooldown = 5.0;
+  camera.flashAlpha = 0.55;
+  tweens.to(camera, { flashAlpha: 0 }, 0.45, 'easeOutQuad');
+  triggerScreenShake(12);
+  spawnRingEffect(player.x, player.y, 480, '#05d9e8', 0.55);
+
+  enemyBullets.forEach(b => {
+    spawnParticleBurst(b.x, b.y, '#05d9e8', 4);
+  });
+  enemyBullets = [];
+
+  enemies.forEach(e => {
+    e.hp -= 3;
+    // 피격 스케일 펀치 트윈
+    e.scaleX = 1.4;
+    e.scaleY = 0.6;
+    tweens.to(e, { scaleX: 1, scaleY: 1 }, 0.25, 'easeOutBack');
+    spawnParticleBurst(e.x, e.y, '#ff2a6d', 6);
+  });
+}
+
+// 적군 스폰 및 Tween 이동 패턴 부여
+function spawnEnemy() {
+  const isHeavy = Math.random() < Math.min(0.42, 0.12 + wave * 0.04);
+  const startX = 60 + Math.random() * 680;
+  const enemy = {
+    type: isHeavy ? 'heavy' : 'small',
+    x: startX,
+    y: -30,
+    scaleX: 0.2,
+    scaleY: 0.2,
+    rotation: 0,
+    hp: isHeavy ? 6 + wave * 2 : 2 + Math.floor(wave / 2),
+    radius: isHeavy ? 22 : 15,
+    fireTimer: 0.5 + Math.random() * 0.8
+  };
+  enemies.push(enemy);
+
+  // 등장 스케일 트윈
+  tweens.to(enemy, { scaleX: 1, scaleY: 1 }, 0.45, 'easeOutBack');
+
+  // 하강 및 좌우 스웨이(Sway) 트윈 경로
+  const totalFallTime = isHeavy ? Math.max(7, 13 - wave * 0.3) : Math.max(4.5, 8.5 - wave * 0.25);
+  tweens.to(enemy, { y: 555 }, totalFallTime, isHeavy ? 'linear' : 'easeInOutQuad');
+
+  const swaySide = () => {
+    if (!enemies.includes(enemy)) return;
+    const targetX = Math.max(50, Math.min(750, enemy.x + (Math.random() - 0.5) * 240));
+    tweens.to(enemy, { x: targetX }, 1.6 + Math.random(), 'easeInOutQuad', swaySide);
+  };
+  swaySide();
+}
+
+// 탄막 발사 (탄환 속도가 트윈으로 변조되는 변속 탄막 포함)
+function fireEnemyPattern(e) {
+  if (e.type === 'small') {
+    const angle = Math.atan2(player.y - e.y, player.x - e.x);
+    const eb = {
+      x: e.x, y: e.y + 12,
+      vx: Math.cos(angle) * 220,
+      vy: Math.sin(angle) * 220,
+      r: 5,
+      color: '#ff2a6d'
+    };
+    enemyBullets.push(eb);
+    // 발사 시 포신 반동 트윈
+    e.scaleY = 0.75;
+    e.scaleX = 1.25;
+    tweens.to(e, { scaleX: 1, scaleY: 1 }, 0.2, 'easeOutQuad');
+  } else {
+    // 중형기: 처음엔 빠르게 퍼졌다가 감속 후 재가속하는 Tween 탄막
+    const count = 7;
+    const baseAngle = Math.PI / 2;
+    for (let i = 0; i < count; i++) {
+      const spread = (i - (count - 1) / 2) * 0.22;
+      const a = baseAngle + spread;
+      const eb = {
+        x: e.x, y: e.y + 16,
+        vx: Math.cos(a) * 320,
+        vy: Math.sin(a) * 320,
+        r: 6,
+        color: '#f9c80e'
+      };
+      enemyBullets.push(eb);
+      // 0.35초 동안 감속 후 다시 목표 속도로 가속하는 이중 Tween
+      tweens.to(eb, { vx: Math.cos(a) * 60, vy: Math.sin(a) * 60 }, 0.35, 'easeOutQuad', () => {
+        if (enemyBullets.includes(eb)) {
+          tweens.to(eb, { vx: Math.cos(a) * 210, vy: Math.sin(a) * 210 }, 0.5, 'easeInCubic');
+        }
+      });
+    }
+    e.scaleY = 0.7;
+    e.scaleX = 1.3;
+    tweens.to(e, { scaleX: 1, scaleY: 1 }, 0.3, 'easeOutElastic');
+  }
+}
+
+function update(dt) {
+  if (gameState !== 'PLAYING') return;
+  gameTime += dt;
+  tweens.update(dt);
+
+  if (bombCooldown > 0) bombCooldown = Math.max(0, bombCooldown - dt);
+  if (player.invuln > 0) player.invuln = Math.max(0, player.invuln - dt);
+
+  // 배경 별 이동
+  stars.forEach(s => {
+    s.y += s.speed * dt;
+    if (s.y > 600) { s.y = 0; s.x = Math.random() * 800; }
+  });
+
+  // 플레이어 이동 및 기체 기울기(Tilt) 보간
+  let moveX = 0, moveY = 0;
+  if (keys['ArrowLeft'] || keys['KeyA']) moveX -= 1;
+  if (keys['ArrowRight'] || keys['KeyD']) moveX += 1;
+  if (keys['ArrowUp'] || keys['KeyW']) moveY -= 1;
+  if (keys['ArrowDown'] || keys['KeyS']) moveY += 1;
+
+  if (moveX !== 0 && moveY !== 0) {
+    moveX *= 0.7071;
+    moveY *= 0.7071;
+  }
+
+  player.x = Math.max(25, Math.min(775, player.x + moveX * player.speed * dt));
+  player.y = Math.max(60, Math.min(520, player.y + moveY * player.speed * dt));
+
+  const targetTilt = moveX * 0.28;
+  player.tilt += (targetTilt - player.tilt) * Math.min(1, dt * 15);
+
+  // 플레이어 사격 (발사 시 스쿼시 앤 스트레치 트윈 적용)
+  if (player.fireTimer > 0) player.fireTimer -= dt;
+  if (mouse.down && player.fireTimer <= 0) {
+    const angle = Math.atan2(mouse.y - player.y, mouse.x - player.x);
+    bullets.push({
+      x: player.x,
+      y: player.y - 12,
+      vx: Math.cos(angle) * 680,
+      vy: Math.sin(angle) * 680,
+      angle: angle
+    });
+    player.fireTimer = 0.11;
+    player.scaleX = 1.18;
+    player.scaleY = 0.85;
+    tweens.to(player, { scaleX: 1, scaleY: 1 }, 0.12, 'easeOutQuad');
+  }
+
+  // 플레이어 탄환 이동
+  for (let i = bullets.length - 1; i >= 0; i--) {
+    const b = bullets[i];
+    b.x += b.vx * dt;
+    b.y += b.vy * dt;
+    if (b.x < -30 || b.x > 830 || b.y < -30 || b.y > 630) {
+      bullets.splice(i, 1);
+    }
+  }
+
+  // 웨이브 및 적 스폰 타이머
+  waveTimer += dt;
+  if (waveTimer >= 15) {
+    wave++;
+    waveTimer = 0;
+    updateHUD();
+  }
+
+  spawnTimer -= dt;
+  if (spawnTimer <= 0) {
+    spawnEnemy();
+    spawnTimer = Math.max(0.45, 1.35 - wave * 0.08);
+  }
+
+  // 적군 업데이트
+  for (let i = enemies.length - 1; i >= 0; i--) {
+    const e = enemies[i];
+    e.rotation += (e.type === 'heavy' ? 1.2 : -2.2) * dt;
+
+    e.fireTimer -= dt;
+    if (e.fireTimer <= 0 && e.y < 440) {
+      fireEnemyPattern(e);
+      e.fireTimer = e.type === 'heavy' ? 1.85 : 1.35;
+    }
+
+    // 플레이어 탄환 충돌
+    for (let j = bullets.length - 1; j >= 0; j--) {
+      const b = bullets[j];
+      if (Math.hypot(e.x - b.x, e.y - b.y) < e.radius + 6) {
+        e.hp--;
+        bullets.splice(j, 1);
+        // 피격 펀치 트윈
+        e.scaleX = 1.3;
+        e.scaleY = 0.75;
+        tweens.to(e, { scaleX: 1, scaleY: 1 }, 0.15, 'easeOutQuad');
+        spawnParticleBurst(b.x, b.y, '#05d9e8', 3);
+        if (e.hp <= 0) break;
+      }
+    }
+
+    // 적 격파 처리
+    if (e.hp <= 0) {
+      score += e.type === 'heavy' ? 300 : 100;
+      spawnRingEffect(e.x, e.y, e.type === 'heavy' ? 65 : 42, '#f9c80e', 0.35);
+      spawnParticleBurst(e.x, e.y, e.type === 'heavy' ? '#f9c80e' : '#ff2a6d', 12);
+      enemies.splice(i, 1);
+      updateHUD();
+      continue;
+    }
+
+    // 하단 방어선(Y: 550) 돌파 시 코어 데미지
+    if (e.y >= 550) {
+      coreHp -= e.type === 'heavy' ? 20 : 10;
+      triggerScreenShake(10);
+      spawnRingEffect(e.x, 550, 55, '#ff2a6d', 0.4);
+      spawnParticleBurst(e.x, 550, '#ff2a6d', 10);
+      enemies.splice(i, 1);
+      updateHUD();
+      if (coreHp <= 0) { gameOver(); return; }
+    }
+  }
+
+  // 적 탄막 이동 및 충돌
+  for (let i = enemyBullets.length - 1; i >= 0; i--) {
+    const eb = enemyBullets[i];
+    eb.x += eb.vx * dt;
+    eb.y += eb.vy * dt;
+
+    // 플레이어 피격
+    if (player.invuln <= 0 && Math.hypot(player.x - eb.x, player.y - eb.y) < 8) {
+      coreHp -= 10;
+      player.invuln = 1.0;
+      triggerScreenShake(11);
+      spawnRingEffect(player.x, player.y, 48, '#ff2a6d', 0.35);
+      enemyBullets.splice(i, 1);
+      updateHUD();
+      if (coreHp <= 0) { gameOver(); return; }
+      continue;
+    }
+
+    // 방어선 피격
+    if (eb.y >= 550) {
+      coreHp -= 3;
+      spawnParticleBurst(eb.x, 550, eb.color, 4);
+      enemyBullets.splice(i, 1);
+      updateHUD();
+      if (coreHp <= 0) { gameOver(); return; }
+      continue;
+    }
+
+    if (eb.x < -30 || eb.x > 830 || eb.y < -30) {
+      enemyBullets.splice(i, 1);
+    }
+  }
+}
+
+function render() {
+  ctx.save();
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // 카메라 흔들림 트윈 적용
+  ctx.translate(camera.shakeX, camera.shakeY);
+
+  // 배경 별 렌더링
+  stars.forEach(s => {
+    ctx.fillStyle = `rgba(176, 184, 209, ${s.alpha})`;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // 하단 방어선 및 코어 타워
+  ctx.strokeStyle = '#05d9e8';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(0, 550);
+  ctx.lineTo(800, 550);
+  ctx.stroke();
+
+  coreTowers.forEach(t => {
+    ctx.save();
+    ctx.translate(t.x, t.y);
+    ctx.scale(t.pulse, t.pulse);
+    ctx.fillStyle = 'rgba(5, 217, 232, 0.25)';
+    ctx.beginPath();
+    ctx.arc(0, 0, 14, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#05d9e8';
+    ctx.beginPath();
+    ctx.arc(0, 0, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  });
+
+  // EMP 쿨타임 바
+  const bombRatio = 1 - (bombCooldown / 5.0);
+  ctx.fillStyle = bombRatio >= 1 ? '#05d9e8' : '#2a314d';
+  ctx.fillRect(10, 592, 780 * bombRatio, 4);
+
+  // 플레이어 기체 (벡터 도형 + 트윈 스케일/기울기)
+  if (gameState === 'PLAYING') {
+    if (player.invuln <= 0 || Math.floor(gameTime * 16) % 2 === 0) {
+      ctx.save();
+      ctx.translate(player.x, player.y);
+      ctx.rotate(player.tilt);
+      ctx.scale(player.scaleX, player.scaleY);
+
+      // 기체 외곽
+      ctx.fillStyle = '#05d9e8';
+      ctx.beginPath();
+      ctx.moveTo(0, -20);
+      ctx.lineTo(18, 16);
+      ctx.lineTo(0, 10);
+      ctx.lineTo(-18, 16);
+      ctx.closePath();
+      ctx.fill();
+
+      // 중앙 코어 (피격 판정점)
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(0, 0, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  // 플레이어 탄환
+  bullets.forEach(b => {
+    ctx.save();
+    ctx.translate(b.x, b.y);
+    ctx.rotate(b.angle);
+    ctx.fillStyle = '#05d9e8';
+    ctx.fillRect(-10, -2.5, 20, 5);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(-6, -1, 12, 2);
+    ctx.restore();
+  });
+
+  // 적군 기체
+  enemies.forEach(e => {
+    ctx.save();
+    ctx.translate(e.x, e.y);
+    ctx.scale(e.scaleX, e.scaleY);
+    ctx.rotate(e.rotation);
+
+    if (e.type === 'small') {
+      ctx.fillStyle = '#ff2a6d';
+      ctx.beginPath();
+      for (let i = 0; i < 4; i++) {
+        const a = (Math.PI / 2) * i;
+        ctx.lineTo(Math.cos(a) * 16, Math.sin(a) * 16);
+        ctx.lineTo(Math.cos(a + Math.PI / 4) * 7, Math.sin(a + Math.PI / 4) * 7);
+      }
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      ctx.fillStyle = '#f9c80e';
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const a = (Math.PI / 3) * i;
+        ctx.lineTo(Math.cos(a) * 23, Math.sin(a) * 23);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#ff2a6d';
+      ctx.beginPath();
+      ctx.arc(0, 0, 9, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  });
+
+  // 적 탄막
+  enemyBullets.forEach(eb => {
+    ctx.fillStyle = eb.color;
+    ctx.beginPath();
+    ctx.arc(eb.x, eb.y, eb.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(eb.x, eb.y, eb.r * 0.45, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // 트윈 이펙트 (파동 링 및 파티클)
+  effects.forEach(ef => {
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, ef.alpha);
+    if (ef.lineWidth !== undefined) {
+      ctx.strokeStyle = ef.color;
+      ctx.lineWidth = ef.lineWidth;
+      ctx.beginPath();
+      ctx.arc(ef.x, ef.y, ef.r, 0, Math.PI * 2);
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = ef.color;
+      ctx.beginPath();
+      ctx.arc(ef.x, ef.y, ef.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  });
+
+  // EMP 화면 플래시 트윈
+  if (camera.flashAlpha > 0) {
+    ctx.fillStyle = `rgba(5, 217, 232, ${camera.flashAlpha})`;
+    ctx.fillRect(-20, -20, 840, 640);
+  }
+
+  ctx.restore();
+}
+
+function loop(timestamp) {
+  if (!lastTime) lastTime = timestamp;
+  const dt = Math.min(0.05, (timestamp - lastTime) / 1000);
+  lastTime = timestamp;
+
+  update(dt);
+  render();
+  requestAnimationFrame(loop);
+}
+
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

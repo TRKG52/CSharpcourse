@@ -1,0 +1,105 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\\uAC8C\uC784 \uAC1C\uBC1C \uACC4\uC88C\uC81C\\@CSharpcourse\\Myengine\\ConsoleEngine_V0.9\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{5874E9B1-63A0-472C-9A05-6D16190C7D2F}|DodgeGame\\DodgeGame.csproj|c:\\\uAC8C\uC784 \uAC1C\uBC1C \uACC4\uC88C\uC81C\\@csharpcourse\\myengine\\consoleengine_v0.9\\dodgegame\\playscene.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{5874E9B1-63A0-472C-9A05-6D16190C7D2F}|DodgeGame\\DodgeGame.csproj|solutionrelative:dodgegame\\playscene.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{5874E9B1-63A0-472C-9A05-6D16190C7D2F}|DodgeGame\\DodgeGame.csproj|c:\\\uAC8C\uC784 \uAC1C\uBC1C \uACC4\uC88C\uC81C\\@csharpcourse\\myengine\\consoleengine_v0.9\\dodgegame\\rock.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{5874E9B1-63A0-472C-9A05-6D16190C7D2F}|DodgeGame\\DodgeGame.csproj|solutionrelative:dodgegame\\rock.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{BEB6E50F-2830-4F45-A04C-E3E85E191C7F}|ConsoleEngine\\ConsoleEngine.csproj|c:\\\uAC8C\uC784 \uAC1C\uBC1C \uACC4\uC88C\uC81C\\@csharpcourse\\myengine\\consoleengine_v0.9\\consoleengine\\builtincomponents.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{BEB6E50F-2830-4F45-A04C-E3E85E191C7F}|ConsoleEngine\\ConsoleEngine.csproj|solutionrelative:consoleengine\\builtincomponents.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{BEB6E50F-2830-4F45-A04C-E3E85E191C7F}|ConsoleEngine\\ConsoleEngine.csproj|c:\\\uAC8C\uC784 \uAC1C\uBC1C \uACC4\uC88C\uC81C\\@csharpcourse\\myengine\\consoleengine_v0.9\\consoleengine\\sprite.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{BEB6E50F-2830-4F45-A04C-E3E85E191C7F}|ConsoleEngine\\ConsoleEngine.csproj|solutionrelative:consoleengine\\sprite.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{BEB6E50F-2830-4F45-A04C-E3E85E191C7F}|ConsoleEngine\\ConsoleEngine.csproj|c:\\\uAC8C\uC784 \uAC1C\uBC1C \uACC4\uC88C\uC81C\\@csharpcourse\\myengine\\consoleengine_v0.9\\consoleengine\\screen.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{BEB6E50F-2830-4F45-A04C-E3E85E191C7F}|ConsoleEngine\\ConsoleEngine.csproj|solutionrelative:consoleengine\\screen.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 1,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "Rock.cs",
+              "DocumentMoniker": "C:\\\uAC8C\uC784 \uAC1C\uBC1C \uACC4\uC88C\uC81C\\@CSharpcourse\\Myengine\\ConsoleEngine_V0.9\\DodgeGame\\Rock.cs",
+              "RelativeDocumentMoniker": "DodgeGame\\Rock.cs",
+              "ToolTip": "C:\\\uAC8C\uC784 \uAC1C\uBC1C \uACC4\uC88C\uC81C\\@CSharpcourse\\Myengine\\ConsoleEngine_V0.9\\DodgeGame\\Rock.cs",
+              "RelativeToolTip": "DodgeGame\\Rock.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAoAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-07T09:17:42.319Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "PlayScene.cs",
+              "DocumentMoniker": "C:\\\uAC8C\uC784 \uAC1C\uBC1C \uACC4\uC88C\uC81C\\@CSharpcourse\\Myengine\\ConsoleEngine_V0.9\\DodgeGame\\PlayScene.cs",
+              "RelativeDocumentMoniker": "DodgeGame\\PlayScene.cs",
+              "ToolTip": "C:\\\uAC8C\uC784 \uAC1C\uBC1C \uACC4\uC88C\uC81C\\@CSharpcourse\\Myengine\\ConsoleEngine_V0.9\\DodgeGame\\PlayScene.cs",
+              "RelativeToolTip": "DodgeGame\\PlayScene.cs",
+              "ViewState": "AgIAACQAAAAAAAAAAAAAwCgAAAAFAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-07T09:12:19.841Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "BuiltInComponents.cs",
+              "DocumentMoniker": "C:\\\uAC8C\uC784 \uAC1C\uBC1C \uACC4\uC88C\uC81C\\@CSharpcourse\\Myengine\\ConsoleEngine_V0.9\\ConsoleEngine\\BuiltInComponents.cs",
+              "RelativeDocumentMoniker": "ConsoleEngine\\BuiltInComponents.cs",
+              "ToolTip": "C:\\\uAC8C\uC784 \uAC1C\uBC1C \uACC4\uC88C\uC81C\\@CSharpcourse\\Myengine\\ConsoleEngine_V0.9\\ConsoleEngine\\BuiltInComponents.cs",
+              "RelativeToolTip": "ConsoleEngine\\BuiltInComponents.cs",
+              "ViewState": "AgIAAE8AAAAAAAAAAAAswGkAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-07T09:11:33.736Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "Screen.cs",
+              "DocumentMoniker": "C:\\\uAC8C\uC784 \uAC1C\uBC1C \uACC4\uC88C\uC81C\\@CSharpcourse\\Myengine\\ConsoleEngine_V0.9\\ConsoleEngine\\Screen.cs",
+              "RelativeDocumentMoniker": "ConsoleEngine\\Screen.cs",
+              "ToolTip": "C:\\\uAC8C\uC784 \uAC1C\uBC1C \uACC4\uC88C\uC81C\\@CSharpcourse\\Myengine\\ConsoleEngine_V0.9\\ConsoleEngine\\Screen.cs",
+              "RelativeToolTip": "ConsoleEngine\\Screen.cs",
+              "ViewState": "AgIAADYAAAAAAAAAAAAowE8AAAAFAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-07T09:07:59.377Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "Sprite.cs",
+              "DocumentMoniker": "C:\\\uAC8C\uC784 \uAC1C\uBC1C \uACC4\uC88C\uC81C\\@CSharpcourse\\Myengine\\ConsoleEngine_V0.9\\ConsoleEngine\\Sprite.cs",
+              "RelativeDocumentMoniker": "ConsoleEngine\\Sprite.cs",
+              "ToolTip": "C:\\\uAC8C\uC784 \uAC1C\uBC1C \uACC4\uC88C\uC81C\\@CSharpcourse\\Myengine\\ConsoleEngine_V0.9\\ConsoleEngine\\Sprite.cs",
+              "RelativeToolTip": "ConsoleEngine\\Sprite.cs",
+              "ViewState": "AgIAAFEAAAAAAAAAAAAowGYAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-07T09:07:36.96Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

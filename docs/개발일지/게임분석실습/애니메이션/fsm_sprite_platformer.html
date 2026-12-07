@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>애니메이션 FSM 스프라이트 플랫포머</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  body {
+    background-color: #12141d;
+    color: #e2e8f0;
+    font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 16px;
+  }
+  .header {
+    width: 960px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    background: #1e2230;
+    padding: 10px 18px;
+    border-radius: 8px;
+    border: 1px solid #334155;
+  }
+  .title { font-size: 18px; font-weight: bold; color: #38bdf8; }
+  .stats { display: flex; gap: 20px; font-size: 14px; font-weight: bold; }
+  .stat-hp { color: #f87171; }
+  .stat-score { color: #fbbf24; }
+  .stat-state { color: #4ade80; }
+
+  #gameWrapper {
+    position: relative;
+    width: 960px;
+    height: 540px;
+    border: 2px solid #475569;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+  }
+  canvas {
+    display: block;
+    background: linear-gradient(180deg, #0f172a 0%, #1e293b 70%, #0f172a 100%);
+    image-rendering: pixelated;
+  }
+
+  /* 실시간 상태 머신(FSM) 모니터 오버레이 */
+  .fsm-monitor {
+    width: 960px;
+    margin-top: 10px;
+    background: #1e2230;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 12px 16px;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.2fr;
+    gap: 12px;
+    font-size: 12px;
+  }
+  .fsm-box {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 6px;
+    padding: 8px 10px;
+  }
+  .fsm-box h4 {
+    color: #94a3b8;
+    margin-bottom: 6px;
+    font-size: 12px;
+    border-bottom: 1px solid #1e293b;
+    padding-bottom: 4px;
+  }
+  .node-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .node {
+    padding: 3px 6px;
+    border-radius: 4px;
+    background: #1e293b;
+    color: #64748b;
+    border: 1px solid #334155;
+    transition: all 0.1s;
+  }
+  .node.active {
+    background: #0284c7;
+    color: #ffffff;
+    border-color: #38bdf8;
+    font-weight: bold;
+    box-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
+  }
+  .node.active-combat {
+    background: #dc2626;
+    color: #ffffff;
+    border-color: #f87171;
+    font-weight: bold;
+    box-shadow: 0 0 8px rgba(248, 113, 113, 0.6);
+  }
+  .node.active-any {
+    background: #d97706;
+    color: #ffffff;
+    border-color: #fbbf24;
+    font-weight: bold;
+    box-shadow: 0 0 8px rgba(251, 191, 36, 0.6);
+  }
+
+  .controls {
+    width: 960px;
+    margin-top: 8px;
+    background: #1e2230;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 10px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 12px;
+    color: #cbd5e1;
+  }
+  .key {
+    background: #334155;
+    color: #f8fafc;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: bold;
+    border-bottom: 2px solid #0f172a;
+  }
+  #overlayMsg {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.82);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    display: none;
+  }
+  #overlayMsg h2 { font-size: 32px; color: #f87171; margin-bottom: 12px; }
+  #overlayMsg button {
+    padding: 10px 24px;
+    font-size: 16px;
+    font-weight: bold;
+    background: #38bdf8;
+    color: #0f172a;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  #overlayMsg button:hover { background: #7dd3fc; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="title">⚔️ FSM 스프라이트 플랫포머 (설계도 기반 상태 머신)</div>
+  <div class="stats">
+    <span class="stat-hp" id="uiHp">HP: 100 / 100</span>
+    <span class="stat-score" id="uiScore">처치 수: 0</span>
+    <span class="stat-state" id="uiState">현재 상태: 숨쉬기</span>
+  </div>
+</div>
+
+<div id="gameWrapper">
+  <canvas id="gameCanvas" width="960" height="540"></canvas>
+  <div id="overlayMsg">
+    <h2 id="overlayTitle">GAME OVER</h2>
+    <button onclick="resetGame()">다시 시작 (R)</button>
+  </div>
+</div>
+
+<!-- 설계도 3개 축 실시간 상태 시각화 -->
+<div class="fsm-monitor">
+  <div class="fsm-box">
+    <h4>1. Any State (즉시 전환 축)</h4>
+    <div class="node-list">
+      <span class="node" id="st-AIR">공중 체공</span>
+      <span class="node" id="st-FALL">낙하</span>
+      <span class="node" id="st-LAND">착지</span>
+      <span class="node" id="st-LAND_ROLL">구르기(낙법)</span>
+      <span class="node" id="st-HIT">맞기/피격</span>
+      <span class="node" id="st-RECOVER">회복</span>
+    </div>
+  </div>
+  <div class="fsm-box">
+    <h4>2. 기본 이동 축</h4>
+    <div class="node-list">
+      <span class="node" id="st-IDLE">숨쉬기</span>
+      <span class="node" id="st-WALK">걷기</span>
+      <span class="node" id="st-CROUCH">앉기</span>
+      <span class="node" id="st-CRAWL">기어가기</span>
+      <span class="node" id="st-HIDE">숨기(엄폐물)</span>
+    </div>
+  </div>
+  <div class="fsm-box">
+    <h4>3. 전투 및 회피 축</h4>
+    <div class="node-list">
+      <span class="node" id="st-STANCE">자세잡기</span>
+      <span class="node" id="st-ATTACK1">공격하기</span>
+      <span class="node" id="st-COMBO">콤보/종료</span>
+      <span class="node" id="st-DASH">대쉬</span>
+      <span class="node" id="st-ROLL">구르기</span>
+    </div>
+  </div>
+</div>
+
+<div class="controls">
+  <span><span class="key">←</span> <span class="key">→</span> 이동(걷기/기어가기)</span>
+  <span><span class="key">↓</span> 앉기 (엄폐물 위에서 누르면 <b>숨기</b>)</span>
+  <span><span class="key">Space</span> / <span class="key">↑</span> 점프 (높은 곳에서 떨어질 때 착지 직전 <span class="key">↓</span>/<span class="key">Shift</span> 누르면 <b>낙법</b>)</span>
+  <span><span class="key">Z</span> / <span class="key">J</span> 자세잡기 → 공격 → 콤보</span>
+  <span><span class="key">X</span> / <span class="key">K</span> 대쉬</span>
+  <span><span class="key">C</span> / <span class="key">Shift</span> 구르기</span>
+</div>
+
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+// ==========================================
+// 1. 프로시저럴 픽셀 아트 스프라이트 시트 생성기
+// ==========================================
+// 외부 이미지 파일 없이도 독립적으로 실행되도록 캔버스 오프스크린에 32x32 도트 스프라이트를 직접 그려 시트화
+const SPRITE_SIZE = 32;
+const SCALE = 2.2;
+
+function createPixelCanvas(w, h) {
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  return c;
+}
+
+// 플레이어 스프라이트 프레임 생성 (상태별 애니메이션 프레임)
+const playerSprites = {};
+
+function drawPixelArt(ctx, grid, palette, offsetX = 0, offsetY = 0) {
+  for (let y = 0; y < grid.length; y++) {
+    const row = grid[y];
+    for (let x = 0; x < row.length; x++) {
+      const ch = row[x];
+      if (ch !== '.' && palette[ch]) {
+        ctx.fillStyle = palette[ch];
+        ctx.fillRect(offsetX + x, offsetY + y, 1, 1);
+      }
+    }
+  }
+}
+
+const PAL = {
+  H: '#38bdf8', // 투구/머리띠
+  S: '#fde047', // 피부
+  E: '#0f172a', // 눈
+  B: '#2563eb', // 상의 갑옷
+  P: '#1e293b', // 하의
+  W: '#e2e8f0', // 검날
+  G: '#f59e0b', // 검자루/장식
+  R: '#ef4444', // 피격/붉은 이펙트
+  C: '#94a3b8'  // 그림자/은신
+};
+
+// 상태별 도트 패턴 정의 (16x16 그리드를 32x32 캔버스 중앙에 배치)
+function buildPlayerSprites() {
+  const states = {
+    IDLE: [
+      [
+        "....HHHH........",
+        "...HHHHHH.......",
+        "...SSSSSE.......",
+        "....SSSS........",
+        "...BBBBBB.......",
+        "..BBBBBBBB......",
+        "..S.BBBB.S......",
+        "....PPPP........",
+        "...PP..PP.......",
+        "...PP..PP.......",
+        "..PPP..PPP......"
+      ],
+      [
+        "................",
+        "....HHHH........",
+        "...HHHHHH.......",
+        "...SSSSSE.......",
+        "....SSSS........",
+        "...BBBBBB.......",
+        "..BBBBBBBB......",
+        "..S.BBBB.S......",
+        "....PPPP........",
+        "...PP..PP.......",
+        "..PPP..PPP......"
+      ]
+    ],
+    WALK: [
+      [
+        "....HHHH........",
+        "...HHHHHH.......",
+        "...SSSSSE.......",
+        "....SSSS........",
+        "...BBBBBB.......",
+        "..S.BBBB.S......",
+        "....PPPP........",
+        "..PP....PP......",
+        ".PPP....PPP.....",
+        "................",
+        "................"
+      ],
+      [
+        "....HHHH........",
+        "...HHHHHH.......",
+        "...SSSSSE.......",
+        "....SSSS........",
+        "...BBBBBB.......",
+        "...SBBBB........",
+        "....PPPP........",
+        "....PP.PP.......",
+        "...PPP.PPP......",
+        "................",
+        "................"
+      ],
+      [
+        "....HHHH........",
+        "...HHHHHH.......",
+        "...SSSSSE.......",
+        "....SSSS........",
+        "...BBBBBB.......",
+        "..S.BBBB.S......",
+        "....PPPP........",
+        "...PP..PP.......",
+        "..PPP..PPP......",
+        "................",
+        "................"
+      ]
+    ],
+    CROUCH: [
+      [
+        "................",
+        "................",
+        "................",
+        "....HHHH........",
+        "...HHHHHH.......",
+        "...SSSSSE.......",
+        "...BBBBBB.......",
+        "..SBBBBBB.......",
+        "..PPPPPPPP......",
+        ".PPP....PPP.....",
+        "................"
+      ]
+    ],
+    CRAWL: [
+      [
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "......HHHH......",
+        ".....SSSSSE.....",
+        "..PPPPBBBBBB....",
+        ".PPP..S....S....",
+        "................",
+        "................"
+      ],
+      [
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "......HHHH......",
+        ".....SSSSSE.....",
+        ".PPPP.BBBBBB....",
+        "..PPP..S..S.....",
+        "................",
+        "................"
+      ]
+    ],
+    HIDE: [
+      [
+        "................",
+        "................",
+        "................",
+        "....CCCC........",
+        "...CCCCCC.......",
+        "...CCCCCE.......",
+        "...CCCCCC.......",
+        "..CCCCCCCC......",
+        "..CCCCCCCC......",
+        ".CCC....CCC.....",
+        "................"
+      ]
+    ],
+    AIR: [
+      [
+        "....HHHH........",
+        "...HHHHHH.......",
+        "...SSSSSE.......",
+        "..S.SSSS.S......",
+        "...BBBBBB.......",
+        "...BBBBBB.......",
+        "..PP....PP......",
+        ".PPP....PPP.....",
+        "................",
+        "................",
+        "................"
+      ]
+    ],
+    FALL: [
+      [
+        "..S.HHHH.S......",
+        "...HHHHHH.......",
+        "...SSSSSE.......",
+        "....SSSS........",
+        "...BBBBBB.......",
+        "...BBBBBB.......",
+        "...PP..PP.......",
+        "..PPP..PPP......",
+        "................",
+        "................",
+        "................"
+      ]
+    ],
+    LAND: [
+      [
+        "................",
+        "................",
+        "....HHHH........",
+        "...HHHHHH.......",
+        "...SSSSSE.......",
+        "..BBBBBBBB......",
+        ".S.BBBBBB.S.....",
+        "..PP....PP......",
+        ".PPP....PPP.....",
+        "................",
+        "................"
+      ]
+    ],
+    ROLL: [
+      [
+        "................",
+        "................",
+        ".....BBBB.......",
+        "....BHHHHB......",
+        "...BHSSSSHB.....",
+        "...BPPPPPPB.....",
+        "....BBBBBB......",
+        ".....PPPP.......",
+        "................",
+        "................",
+        "................"
+      ],
+      [
+        "................",
+        "................",
+        ".....PPPP.......",
+        "....BBBBBB......",
+        "...BPPPPPPB.....",
+        "...BHSSSSHB.....",
+        "....BHHHHB......",
+        ".....BBBB.......",
+        "................",
+        "................",
+        "................"
+      ]
+    ],
+    DASH: [
+      [
+        "................",
+        "......HHHH......",
+        ".....HHHHHH.....",
+        ".....SSSSSE.....",
+        "...BBBBBBBB.....",
+        "..S.BBBBBB......",
+        ".PP....PP.......",
+        "PPP....PPP......",
+        "................",
+        "................",
+        "................"
+      ]
+    ],
+    STANCE: [
+      [
+        "....HHHH........",
+        "...HHHHHH.......",
+        "...SSSSSE...W...",
+        "....SSSS....W...",
+        "...BBBBBB..GW...",
+        "..S.BBBB.SSG....",
+        "....PPPP........",
+        "..PP....PP......",
+        ".PPP....PPP.....",
+        "................",
+        "................"
+      ]
+    ],
+    ATTACK1: [
+      [
+        "....HHHH........",
+        "...HHHHHH.......",
+        "...SSSSSE.......",
+        "....SSSS........",
+        "...BBBBBB.GWWWWW",
+        "..S.BBBB.SS.....",
+        "....PPPP........",
+        "..PP....PP......",
+        ".PPP....PPP.....",
+        "................",
+        "................"
+      ]
+    ],
+    COMBO: [
+      [
+        "....HHHH..WWWW..",
+        "...HHHHHH.W..W..",
+        "...SSSSSE.W..W..",
+        "....SSSS..G.....",
+        "...BBBBBBSS.....",
+        "..S.BBBB........",
+        "....PPPP........",
+        "...PP..PP.......",
+        "..PPP..PPP......",
+        "................",
+        "................"
+      ]
+    ],
+    HIT: [
+      [
+        "................",
+        "..HHHH..........",
+        ".HHHHHH.........",
+        ".SSSSSE.........",
+        "..BBBBBB........",
+        ".S.BBBB.S.......",
+        "...PPPP.........",
+        "....PP..PP......",
+        ".....PPP.PPP....",
+        "................",
+        "................"
+      ]
+    ],
+    RECOVER: [
+      [
+        "................",
+        "....HHHH........",
+        "...HHHHHH.......",
+        "...SSSSSE.......",
+        "....SSSS........",
+        "...BBBBBB.......",
+        "..S.BBBB.S......",
+        "....PPPP........",
+        "...PP..PP.......",
+        "..PPP..PPP......",
+        "................"
+      ]
+    ]
+  };
+
+  for (const [key, frames] of Object.entries(states)) {
+    playerSprites[key] = frames.map(grid => {
+      const c = createPixelCanvas(SPRITE_SIZE, SPRITE_SIZE);
+      const cx = c.getContext('2d');
+      drawPixelArt(cx, grid, PAL, 8, 10);
+      return c;
+    });
+  }
+}
+buildPlayerSprites();
+
+// 몬스터 스프라이트 생성
+const monsterSprites = [];
+function buildMonsterSprites() {
+  const mFrames = [
+    [
+      "....RRRRRR......",
+      "..RRRRRRRRRR....",
+      ".RRRRRRRRRRRR...",
+      ".RRWWRRRRWWRR...",
+      ".RREERRRREERR...",
+      ".RRRRRRRRRRRR...",
+      ".RRRRWWWWWRRR...",
+      "..RRRRRRRRRR....",
+      "...RR....RR....."
+    ],
+    [
+      "................",
+      "....RRRRRR......",
+      "..RRRRRRRRRR....",
+      ".RRRRRRRRRRRR...",
+      ".RRWWRRRRWWRR...",
+      ".RREERRRREERR...",
+      ".RRRRRRRRRRRR...",
+      ".RRRRWWWWWRRR...",
+      "..RR......RR...."
+    ]
+  ];
+  const mPal = { R: '#dc2626', W: '#ffffff', E: '#0f172a' };
+  mFrames.forEach(grid => {
+    const c = createPixelCanvas(24, 24);
+    const cx = c.getContext('2d');
+    drawPixelArt(cx, grid, mPal, 4, 6);
+    monsterSprites.push(c);
+  });
+}
+buildMonsterSprites();
+
+// ==========================================
+// 2. 애니메이션 상태 머신(FSM) 정의 (설계도 100% 반영)
+// ==========================================
+const STATE_LABELS = {
+  IDLE: '숨쉬기',
+  WALK: '걷기',
+  CROUCH: '앉기',
+  CRAWL: '기어가기',
+  HIDE: '숨기',
+  AIR: '공중 체공',
+  FALL: '낙하',
+  LAND: '착지',
+  LAND_ROLL: '구르기(낙법)',
+  HIT: '맞기 / 피격',
+  RECOVER: '회복',
+  STANCE: '자세잡기',
+  ATTACK1: '공격하기',
+  COMBO: '콤보 / 종료',
+  DASH: '대쉬',
+  ROLL: '구르기'
+};
+
+// ==========================================
+// 3. 게임 월드 및 엔티티 구성
+// ==========================================
+const keys = {};
+const justPressed = {};
+
+window.addEventListener('keydown', e => {
+  if (!keys[e.code]) justPressed[e.code] = true;
+  keys[e.code] = true;
+  if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+    e.preventDefault();
+  }
+  if (e.code === 'KeyR' && gameOver) resetGame();
+});
+
+window.addEventListener('keyup', e => {
+  keys[e.code] = false;
+});
+
+// 지형(플랫폼) 및 엄폐물(숨기 조건용 특정 지형/엄폐물)
+const platforms = [
+  { x: 0, y: 470, w: 960, h: 70 },     // 바닥
+  { x: 140, y: 350, w: 200, h: 20 },   // 1층 좌측 발판
+  { x: 420, y: 270, w: 220, h: 20 },   // 2층 중앙 발판 (높은 곳 -> 낙법 테스트용)
+  { x: 700, y: 360, w: 180, h: 20 }    // 1층 우측 발판
+];
+
+const covers = [
+  { x: 220, y: 410, w: 70, h: 60, label: '수풀 엄폐물' },
+  { x: 500, y: 210, w: 70, h: 60, label: '바위 엄폐물' },
+  { x: 760, y: 410, w: 70, h: 60, label: '나무통 엄폐물' }
+];
+
+let player;
+let monsters = [];
+let particles = [];
+let floatingTexts = [];
+let score = 0;
+let gameOver = false;
+let spawnTimer = 0;
+
+function initPlayer() {
+  return {
+    x: 100,
+    y: 380,
+    vx: 0,
+    vy: 0,
+    w: 32,
+    h: 52,
+    facing: 1, // 1: 오른쪽, -1: 왼쪽
+    grounded: false,
+    fallStartY: 380,
+    hp: 100,
+    maxHp: 100,
+    invulnTimer: 0,
+    state: 'IDLE',
+    stateTimer: 0,
+    animFrame: 0,
+    animTick: 0,
+    comboQueued: false,
+    hasHitThisSwing: false,
+    inCover: false
+  };
+}
+
+function spawnMonster() {
+  const side = Math.random() < 0.5 ? 60 : 880;
+  monsters.push({
+    x: side,
+    y: 418,
+    vx: side < 480 ? 1.4 : -1.4,
+    vy: 0,
+    w: 44,
+    h: 44,
+    hp: 40,
+    maxHp: 40,
+    hitFlash: 0,
+    animTick: 0,
+    animFrame: 0
+  });
+}
+
+function resetGame() {
+  player = initPlayer();
+  monsters = [];
+  particles = [];
+  floatingTexts = [];
+  score = 0;
+  gameOver = false;
+  spawnTimer = 0;
+  document.getElementById('overlayMsg').style.display = 'none';
+  spawnMonster();
+  spawnMonster();
+}
+
+function addFloatingText(x, y, text, color = '#ffffff') {
+  floatingTexts.push({ x, y, text, color, life: 45 });
+}
+
+function addParticles(x, y, color, count = 8) {
+  for (let i = 0; i < count; i++) {
+    particles.push({
+      x, y,
+      vx: (Math.random() - 0.5) * 6,
+      vy: (Math.random() - 1) * 5,
+      color,
+      life: 25 + Math.random() * 15
+    });
+  }
+}
+
+// 상태 전환 함수
+function changeState(newState) {
+  if (player.state === newState) return;
+  player.state = newState;
+  player.stateTimer = 0;
+  player.animFrame = 0;
+  player.animTick = 0;
+  player.hasHitThisSwing = false;
+
+  // 상태 진입 시 히트박스(앉기/기어가기/숨기/구르기) 조정
+  if (['CROUCH', 'CRAWL', 'HIDE', 'ROLL', 'LAND_ROLL'].includes(newState)) {
+    if (player.h !== 34) {
+      player.y += (52 - 34);
+      player.h = 34;
+    }
+  } else {
+    if (player.h !== 52) {
+      player.y -= (52 - 34);
+      player.h = 52;
+    }
+  }
+}
+
+// ==========================================
+// 4. 애니메이션 설계도(FSM) 로직 업데이트
+// ==========================================
+function updatePlayerFSM() {
+  const left = keys['ArrowLeft'] || keys['KeyA'];
+  const right = keys['ArrowRight'] || keys['KeyD'];
+  const down = keys['ArrowDown'] || keys['KeyS'];
+  const jumpPressed = justPressed['Space'] || justPressed['ArrowUp'] || justPressed['KeyW'];
+  const attackPressed = justPressed['KeyZ'] || justPressed['KeyJ'];
+  const dashPressed = justPressed['KeyX'] || justPressed['KeyK'];
+  const rollPressed = justPressed['KeyC'] || justPressed['ShiftLeft'] || justPressed['ShiftRight'];
+
+  player.stateTimer++;
+  if (player.invulnTimer > 0) player.invulnTimer--;
+
+  // 엄폐물 접촉 여부 확인 (숨기 조건)
+  player.inCover = false;
+  for (const cov of covers) {
+    if (
+      player.x + player.w > cov.x &&
+      player.x < cov.x + cov.w &&
+      player.y + player.h >= cov.y &&
+      player.y <= cov.y + cov.h
+    ) {
+      player.inCover = true;
+      break;
+    }
+  }
+
+  // ---------------------------------------------------
+  // [1축: Any State] 모든 상태에서 조건 충족 시 즉시 전환
+  // ---------------------------------------------------
+  // 공중 체공 & 낙하 판정 (피격/회복/대쉬 중이 아닐 때)
+  if (!player.grounded && !['HIT', 'RECOVER', 'DASH'].includes(player.state)) {
+    if (player.vy < 0 && player.state !== 'AIR') {
+      changeState('AIR');
+    } else if (player.vy >= 0 && player.state !== 'FALL') {
+      player.fallStartY = player.y;
+      changeState('FALL');
+    }
+  }
+
+  // 상태별 세부 동작 및 전환 조건 처리
+  switch (player.state) {
+    // --- Any State 흐름 ---
+    case 'AIR':
+      handleAirMovement(left, right);
+      if (player.vy >= 0) {
+        player.fallStartY = player.y;
+        changeState('FALL');
+      }
+      break;
+
+    case 'FALL':
+      handleAirMovement(left, right);
+      if (player.grounded) {
+        const fallDistance = player.y - player.fallStartY;
+        // 높은 곳에서 낙하 시 구르기/아래키 입력이 있으면 '구르기(낙법)', 아니면 일반 '착지'
+        if (fallDistance > 90 && (down || rollPressed || keys['KeyC'] || keys['ShiftLeft'])) {
+          addFloatingText(player.x, player.y - 15, '낙법 성공!', '#38bdf8');
+          addParticles(player.x + player.w/2, player.y + player.h, '#38bdf8', 10);
+          player.vx = player.facing * 6.5;
+          changeState('LAND_ROLL');
+        } else {
+          changeState('LAND');
+        }
+      }
+      break;
+
+    case 'LAND':
+      player.vx *= 0.6;
+      // 착지 후 숨쉬기(IDLE)로 전환 (설계도: 착지 -> 숨쉬기 or 구르기(낙법))
+      if (player.stateTimer >= 8) {
+        if (rollPressed) changeState('LAND_ROLL');
+        else changeState('IDLE');
+      }
+      break;
+
+    case 'LAND_ROLL':
+      player.vx = player.facing * 5.5;
+      if (player.stateTimer >= 18) {
+        player.vx = 0;
+        changeState('IDLE');
+      }
+      break;
+
+    case 'HIT':
+      // 데미지 판정 -> 맞기/피격 -> 회복 -> 자세잡기
+      player.vx *= 0.85;
+      if (player.stateTimer >= 18) {
+        changeState('RECOVER');
+      }
+      break;
+
+    case 'RECOVER':
+      player.vx = 0;
+      if (player.stateTimer >= 14) {
+        // 설계도: 회복 -> 자세잡기
+        changeState('STANCE');
+      }
+      break;
+
+    // --- 2축: 기본 이동 축 (숨쉬기 <-> 걷기 <-> 앉기 <-> 기어가기 -> 숨기) ---
+    case 'IDLE': // 숨쉬기
+      player.vx = 0;
+      if (jumpPressed && player.grounded) {
+        player.vy = -12.5;
+        player.grounded = false;
+        changeState('AIR');
+      } else if (attackPressed) {
+        // 숨쉬기에서 전투 축 파생 -> 자세잡기
+        changeState('STANCE');
+      } else if (dashPressed) {
+        player.vx = player.facing * 9;
+        changeState('DASH');
+      } else if (rollPressed) {
+        player.vx = player.facing * 6.5;
+        changeState('ROLL');
+      } else if (down) {
+        // 숨쉬기 <-> 앉기
+        changeState('CROUCH');
+      } else if (left || right) {
+        // 숨쉬기 <-> 걷기
+        changeState('WALK');
+      }
+      break;
+
+    case 'WALK': // 걷기
+      if (left) { player.vx = -3.8; player.facing = -1; }
+      else if (right) { player.vx = 3.8; player.facing = 1; }
+      else {
+        // 걷기 -> 숨쉬기
+        changeState('IDLE');
+        break;
+      }
+
+      if (jumpPressed && player.grounded) {
+        player.vy = -12.5;
+        player.grounded = false;
+        changeState('AIR');
+      } else if (attackPressed) {
+        // 걷기에서 전투 축 파생 -> 자세잡기
+        changeState('STANCE');
+      } else if (dashPressed) {
+        player.vx = player.facing * 9;
+        changeState('DASH');
+      } else if (rollPressed) {
+        player.vx = player.facing * 6.5;
+        changeState('ROLL');
+      } else if (down) {
+        // 걷기 <-> 기어가기 (설계도 우측 수직 연결)
+        changeState('CRAWL');
+      }
+      break;
+
+    case 'CROUCH': // 앉기
+      player.vx = 0;
+      if (left) player.facing = -1;
+      if (right) player.facing = 1;
+
+      if (attackPressed) {
+        // 앉기에서 전투 축 파생 -> 자세잡기
+        changeState('STANCE');
+      } else if (rollPressed) {
+        player.vx = player.facing * 6.5;
+        changeState('ROLL');
+      } else if (player.inCover && down && player.stateTimer > 12) {
+        // 앉기 -> 숨기 (특정 지형/엄폐물 조건 충족 시)
+        addFloatingText(player.x, player.y - 15, '은신 (숨기)', '#94a3b8');
+        changeState('HIDE');
+      } else if (!down) {
+        // 앉기 -> 숨쉬기
+        changeState('IDLE');
+      } else if (left || right) {
+        // 앉기 <-> 기어가기
+        changeState('CRAWL');
+      }
+      break;
+
+    case 'CRAWL': // 기어가기
+      if (left) { player.vx = -1.8; player.facing = -1; }
+      else if (right) { player.vx = 1.8; player.facing = 1; }
+      else {
+        // 기어가기 -> 앉기
+        changeState('CROUCH');
+        break;
+      }
+
+      if (!down) {
+        // 기어가기 -> 걷기
+        changeState('WALK');
+      } else if (player.inCover && player.stateTimer > 20) {
+        changeState('HIDE');
+      }
+      break;
+
+    case 'HIDE': // 숨기 (특정 지형/엄폐물 조건)
+      player.vx = 0;
+      // 엄폐물을 벗어나거나, 일어서거나(down 해제), 공격/점프 시 숨기 해제
+      if (!player.inCover || !down) {
+        changeState('CROUCH');
+      } else if (attackPressed) {
+        addFloatingText(player.x, player.y - 15, '기습 자세!', '#fbbf24');
+        changeState('STANCE');
+      } else if (jumpPressed) {
+        player.vy = -12.5;
+        player.grounded = false;
+        changeState('AIR');
+      }
+      break;
+
+    // --- 3축: 전투 및 회피 축 ---
+    // 기본 상태(숨쉬기,걷기,앉기 등) -> 자세잡기 -> 공격하기 -> 콤보/종료 -> 자세잡기
+    case 'STANCE': // 자세잡기
+      player.vx *= 0.7;
+      if (left) player.facing = -1;
+      if (right) player.facing = 1;
+
+      // 자세잡기 진입 후 바로 공격하기 연결 또는 추가 입력 시 공격
+      if (player.stateTimer === 4 || attackPressed) {
+        changeState('ATTACK1');
+      } else if (dashPressed) {
+        player.vx = player.facing * 9;
+        changeState('DASH');
+      } else if (rollPressed) {
+        player.vx = player.facing * 6.5;
+        changeState('ROLL');
+      } else if (player.stateTimer > 28) {
+        // 일정 시간 유지 후 기본 상태(숨쉬기)로 복귀
+        changeState('IDLE');
+      }
+      break;
+
+    case 'ATTACK1': // 공격하기
+      player.vx = player.facing * 1.5;
+      if (attackPressed && player.stateTimer > 4) {
+        player.comboQueued = true;
+      }
+      // 공격 판정
+      if (player.stateTimer >= 4 && player.stateTimer <= 10 && !player.hasHitThisSwing) {
+        performAttackHitbox(20, 56);
+      }
+      if (player.stateTimer >= 14) {
+        if (player.comboQueued) {
+          player.comboQueued = false;
+          changeState('COMBO');
+        } else {
+          // 공격 종료 후 설계도에 따라 '자세잡기'로 복귀
+          changeState('STANCE');
+          player.stateTimer = 10; // 루프 방지용 타이머 오프셋
+        }
+      }
+      break;
+
+    case 'COMBO': // 콤보 / 종료
+      player.vx = player.facing * 2.5;
+      if (player.stateTimer >= 4 && player.stateTimer <= 12 && !player.hasHitThisSwing) {
+        performAttackHitbox(30, 68);
+      }
+      if (player.stateTimer >= 18) {
+        // 설계도: 콤보/종료 -> 자세잡기
+        changeState('STANCE');
+        player.stateTimer = 10;
+      }
+      break;
+
+    case 'DASH': // 대쉬 -> 종료 -> 걷기 or 자세잡기
+      player.vx = player.facing * 9.5;
+      if (player.stateTimer % 3 === 0) {
+        addParticles(player.x + player.w/2, player.y + player.h/2, '#38bdf8', 2);
+      }
+      if (player.stateTimer >= 12) {
+        player.vx = 0;
+        // 설계도 분기: 종료 -> 걷기 or 자세잡기
+        if (attackPressed) changeState('STANCE');
+        else if (left || right) changeState('WALK');
+        else changeState('STANCE');
+      }
+      break;
+
+    case 'ROLL': // 구르기 -> 종료 -> 숨쉬기 or 앉기
+      player.vx = player.facing * 6.8;
+      if (player.stateTimer >= 16) {
+        player.vx = 0;
+        // 설계도 분기: 종료 -> 숨쉬기 or 앉기
+        if (down) changeState('CROUCH');
+        else changeState('IDLE');
+      }
+      break;
+  }
+}
+
+function handleAirMovement(left, right) {
+  if (left) {
+    player.vx = -3.8;
+    player.facing = -1;
+  } else if (right) {
+    player.vx = 3.8;
+    player.facing = 1;
+  } else {
+    player.vx *= 0.85;
+  }
+}
+
+function performAttackHitbox(damage, range) {
+  const hitX = player.facing === 1 ? player.x + player.w : player.x - range;
+  const hitY = player.y;
+  const hitW = range;
+  const hitH = player.h;
+
+  let hitAny = false;
+  for (let i = monsters.length - 1; i >= 0; i--) {
+    const m = monsters[i];
+    if (
+      hitX < m.x + m.w &&
+      hitX + hitW > m.x &&
+      hitY < m.y + m.h &&
+      hitY + hitH > m.y
+    ) {
+      hitAny = true;
+      m.hp -= damage;
+      m.hitFlash = 8;
+      m.vx = player.facing * 5;
+      addParticles(m.x + m.w/2, m.y + m.h/2, '#fbbf24', 10);
+      addFloatingText(m.x + 10, m.y - 10, `-${damage}`, '#fbbf24');
+
+      if (m.hp <= 0) {
+        addParticles(m.x + m.w/2, m.y + m.h/2, '#ef4444', 18);
+        monsters.splice(i, 1);
+        score++;
+        document.getElementById('uiScore').innerText = `처치 수: ${score}`;
+      }
+    }
+  }
+  if (hitAny) player.hasHitThisSwing = true;
+}
+
+// ==========================================
+// 5. 물리 충돌 및 몬스터 AI 업데이트
+// ==========================================
+function updatePhysics() {
+  // 중력 적용
+  player.vy += 0.65;
+  if (player.vy > 15) player.vy = 15;
+
+  // X축 이동 및 화면 경계
+  player.x += player.vx;
+  if (player.x < 0) player.x = 0;
+  if (player.x + player.w > canvas.width) player.x = canvas.width - player.w;
+
+  // Y축 이동 및 플랫폼 충돌
+  player.y += player.vy;
+  player.grounded = false;
+
+  for (const p of platforms) {
+    if (
+      player.x + player.w > p.x &&
+      player.x < p.x + p.w &&
+      player.y + player.h >= p.y &&
+      player.y + player.h - player.vy <= p.y + 12 &&
+      player.vy >= 0
+    ) {
+      player.y = p.y - player.h;
+      player.vy = 0;
+      player.grounded = true;
+    }
+  }
+
+  // 몬스터 스폰 및 업데이트
+  spawnTimer++;
+  if (spawnTimer > 160 && monsters.length < 4) {
+    spawnMonster();
+    spawnTimer = 0;
+  }
+
+  for (const m of monsters) {
+    m.animTick++;
+    if (m.animTick % 12 === 0) m.animFrame = (m.animFrame + 1) % monsterSprites.length;
+    if (m.hitFlash > 0) m.hitFlash--;
+
+    // 플레이어가 '숨기(HIDE)' 상태면 몬스터가 플레이어를 인식하지 못하고 배회함
+    if (player.state === 'HIDE') {
+      if (Math.abs(m.vx) < 1.0) m.vx = (Math.random() < 0.5 ? 1 : -1) * 1.2;
+      if (m.x <= 10 || m.x + m.w >= canvas.width - 10) m.vx *= -1;
+    } else {
+      // 플레이어 추적
+      const dir = player.x > m.x ? 1 : -1;
+      m.vx += dir * 0.15;
+      if (m.vx > 2.2) m.vx = 2.2;
+      if (m.vx < -2.2) m.vx = -2.2;
+    }
+
+    m.vy += 0.65;
+    m.x += m.vx;
+    m.y += m.vy;
+
+    for (const p of platforms) {
+      if (
+        m.x + m.w > p.x &&
+        m.x < p.x + p.w &&
+        m.y + m.h >= p.y &&
+        m.y + m.h - m.vy <= p.y + 12 &&
+        m.vy >= 0
+      ) {
+        m.y = p.y - m.h;
+        m.vy = 0;
+      }
+    }
+
+    // Any State: 데미지 판정 -> 맞기/피격 (구르기/낙법/대쉬/숨기/무적시간 제외)
+    const isInvulnerable = ['ROLL', 'LAND_ROLL', 'DASH', 'HIDE', 'HIT', 'RECOVER'].includes(player.state) || player.invulnTimer > 0;
+    if (
+      !isInvulnerable &&
+      player.x < m.x + m.w - 6 &&
+      player.x + player.w > m.x + 6 &&
+      player.y < m.y + m.h - 6 &&
+      player.y + player.h > m.y + 6
+    ) {
+      player.hp -= 15;
+      player.invulnTimer = 45;
+      player.vx = (player.x < m.x ? -1 : 1) * 6;
+      player.vy = -5;
+      player.grounded = false;
+      addParticles(player.x + player.w/2, player.y + player.h/2, '#ef4444', 12);
+      addFloatingText(player.x, player.y - 15, '-15 피격!', '#ef4444');
+      changeState('HIT');
+
+      if (player.hp <= 0) {
+        player.hp = 0;
+        gameOver = true;
+        document.getElementById('overlayMsg').style.display = 'flex';
+      }
+      document.getElementById('uiHp').innerText = `HP: ${player.hp} / ${player.maxHp}`;
+    }
+  }
+
+  // 파티클 & 플로팅 텍스트 업데이트
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const pt = particles[i];
+    pt.x += pt.vx;
+    pt.y += pt.vy;
+    pt.vy += 0.2;
+    pt.life--;
+    if (pt.life <= 0) particles.splice(i, 1);
+  }
+
+  for (let i = floatingTexts.length - 1; i >= 0; i--) {
+    const ft = floatingTexts[i];
+    ft.y -= 0.8;
+    ft.life--;
+    if (ft.life <= 0) floatingTexts.splice(i, 1);
+  }
+
+  // 애니메이션 프레임 진행
+  player.animTick++;
+  const spriteKey = player.state === 'LAND_ROLL' ? 'ROLL' : player.state;
+  const frames = playerSprites[spriteKey] || playerSprites['IDLE'];
+  if (player.animTick % 8 === 0) {
+    player.animFrame = (player.animFrame + 1) % frames.length;
+  }
+}
+
+// ==========================================
+// 6. 렌더링 및 UI 상태 머신 하이라이트
+// ==========================================
+function updateFSMUI() {
+  document.getElementById('uiState').innerText = `현재 상태: ${STATE_LABELS[player.state] || player.state}`;
+
+  document.querySelectorAll('.node').forEach(el => {
+    el.classList.remove('active', 'active-combat', 'active-any');
+  });
+
+  const activeEl = document.getElementById(`st-${player.state}`);
+  if (activeEl) {
+    if (['AIR', 'FALL', 'LAND', 'LAND_ROLL', 'HIT', 'RECOVER'].includes(player.state)) {
+      activeEl.classList.add('active-any');
+    } else if (['STANCE', 'ATTACK1', 'COMBO', 'DASH', 'ROLL'].includes(player.state)) {
+      activeEl.classList.add('active-combat');
+    } else {
+      activeEl.classList.add('active');
+    }
+  }
+}
+
+function render() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // 배경 격자 장식
+  ctx.strokeStyle = 'rgba(51, 65, 85, 0.25)';
+  ctx.lineWidth = 1;
+  for (let x = 0; x < canvas.width; x += 40) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+  }
+  for (let y = 0; y < canvas.height; y += 40) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+  }
+
+  // 엄폐물 (숨기 조건 지형) 그리기
+  for (const cov of covers) {
+    ctx.fillStyle = 'rgba(16, 185, 129, 0.18)';
+    ctx.fillRect(cov.x, cov.y, cov.w, cov.h);
+    ctx.strokeStyle = '#10b981';
+    ctx.setLineDash([4, 4]);
+    ctx.strokeRect(cov.x, cov.y, cov.w, cov.h);
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = '#6ee7b7';
+    ctx.font = '11px Malgun Gothic';
+    ctx.fillText(cov.label, cov.x + 6, cov.y - 6);
+  }
+
+  // 플랫폼(지형) 그리기
+  for (const p of platforms) {
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(p.x, p.y, p.w, p.h);
+    ctx.fillStyle = '#475569';
+    ctx.fillRect(p.x, p.y, p.w, 6);
+  }
+
+  // 몬스터 스프라이트 그리기
+  for (const m of monsters) {
+    ctx.save();
+    if (m.hitFlash > 0) ctx.filter = 'brightness(3)';
+    const mSprite = monsterSprites[m.animFrame];
+    ctx.translate(m.x + m.w / 2, m.y + m.h / 2);
+    if (m.vx < 0) ctx.scale(-1, 1);
+    ctx.drawImage(mSprite, -m.w / 2, -m.h / 2, m.w, m.h);
+    ctx.restore();
+
+    // 몬스터 체력바
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(m.x, m.y - 10, m.w, 5);
+    ctx.fillStyle = '#ef4444';
+    ctx.fillRect(m.x, m.y - 10, m.w * (m.hp / m.maxHp), 5);
+  }
+
+  // 플레이어 스프라이트 그리기
+  const spriteKey = player.state === 'LAND_ROLL' ? 'ROLL' : player.state;
+  const frames = playerSprites[spriteKey] || playerSprites['IDLE'];
+  const currentSprite = frames[player.animFrame % frames.length];
+
+  ctx.save();
+  if (player.state === 'HIDE') ctx.globalAlpha = 0.45;
+  else if (player.invulnTimer > 0 && Math.floor(player.invulnTimer / 3) % 2 === 0) ctx.globalAlpha = 0.5;
+
+  const drawW = SPRITE_SIZE * SCALE;
+  const drawH = SPRITE_SIZE * SCALE;
+  ctx.translate(player.x + player.w / 2, player.y + player.h - drawH / 2);
+  if (player.facing === -1) ctx.scale(-1, 1);
+  ctx.drawImage(currentSprite, -drawW / 2, -drawH / 2, drawW, drawH);
+  ctx.restore();
+
+  // 공격 검기 이펙트 (공격하기 / 콤보 상태 시각 강조)
+  if (player.state === 'ATTACK1' || player.state === 'COMBO') {
+    ctx.save();
+    ctx.fillStyle = player.state === 'COMBO' ? 'rgba(251, 191, 36, 0.45)' : 'rgba(56, 189, 248, 0.4)';
+    const slashX = player.facing === 1 ? player.x + player.w : player.x - 54;
+    ctx.fillRect(slashX, player.y + 8, 54, 34);
+    ctx.restore();
+  }
+
+  // 파티클 그리기
+  for (const pt of particles) {
+    ctx.fillStyle = pt.color;
+    ctx.fillRect(pt.x, pt.y, 4, 4);
+  }
+
+  // 플로팅 텍스트 그리기
+  for (const ft of floatingTexts) {
+    ctx.fillStyle = ft.color;
+    ctx.font = 'bold 13px Malgun Gothic';
+    ctx.fillText(ft.text, ft.x, ft.y);
+  }
+}
+
+function gameLoop() {
+  if (!gameOver) {
+    updatePlayerFSM();
+    updatePhysics();
+    updateFSMUI();
+  }
+  render();
+
+  for (const k in justPressed) delete justPressed[k];
+  requestAnimationFrame(gameLoop);
+}
+
+resetGame();
+gameLoop();
+</script>
+</body>
+</html>

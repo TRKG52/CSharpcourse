@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2D 타워 디펜스 - 애니메이션 방식 비교 + 코인 연출</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #12151e;
+      color: #e2e8f0;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    h1 { font-size: 1.4rem; margin-bottom: 12px; color: #f8fafc; }
+    
+    .control-bar {
+      display: flex;
+      gap: 12px;
+      background: #1e293b;
+      padding: 12px 20px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      align-items: center;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+      flex-wrap: wrap;
+      width: 800px;
+      max-width: 100%;
+    }
+    .toggle-group {
+      display: flex;
+      background: #0f172a;
+      border-radius: 8px;
+      padding: 4px;
+      gap: 4px;
+    }
+    .toggle-btn {
+      padding: 8px 14px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: #94a3b8;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 0.88rem;
+    }
+    .toggle-btn.active {
+      background: #3b82f6;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(59, 130, 246, 0.5);
+    }
+    .toggle-btn:hover:not(.active) { color: #e2e8f0; }
+
+    .stats {
+      display: flex;
+      gap: 16px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-left: auto;
+      align-items: center;
+    }
+    .stat-gold {
+      color: #facc15;
+      background: #0f172a;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    .stat-gold.pop {
+      transform: scale(1.18);
+      border-color: #facc15;
+    }
+    .stat-hp { color: #f87171; }
+    .stat-wave { color: #38bdf8; }
+
+    .desc-box {
+      width: 800px;
+      max-width: 100%;
+      background: #1e293b;
+      border-left: 4px solid #3b82f6;
+      padding: 10px 16px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      margin-bottom: 12px;
+      color: #cbd5e1;
+    }
+
+    canvas {
+      background: #1a2436;
+      border: 2px solid #334155;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      max-width: 100%;
+    }
+    .hint {
+      margin-top: 10px;
+      font-size: 0.85rem;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🛡️ 2D 타워 디펜스: 애니메이션 비교 & 코인 획득 연출</h1>
+
+  <div class="control-bar">
+    <div class="toggle-group" id="modeToggles">
+      <button class="toggle-btn active" data-mode="SPRITE">1. Sprite (프레임)</button>
+      <button class="toggle-btn" data-mode="TWEEN">2. Tween (보간)</button>
+      <button class="toggle-btn" data-mode="SPINE">3. Spine (뼈대)</button>
+    </div>
+
+    <div class="stats">
+      <span class="stat-wave">Wave: <span id="uiWave">1</span></span>
+      <span class="stat-hp">HP: <span id="uiHp">10</span></span>
+      <span class="stat-gold" id="goldBadge">🪙 <span id="uiGold">150</span></span>
+    </div>
+  </div>
+
+  <div class="desc-box" id="modeDesc">
+    <strong>[Sprite Sheet 방식]</strong> 미리 그려진 4장의 프레임 이미지를 일정 주기로 교체합니다. 떨어진 코인 역시 도트 프레임 단위로 회전하며 상단 금고로 이동합니다.
+  </div>
+
+  <canvas id="gameCanvas" width="800" height="480"></canvas>
+  <div class="hint">💡 빈 공간을 클릭하면 <strong>50 Gold</strong>로 포탑을 건설합니다. 몬스터 처치 시 코인이 바닥에 튀었다가 우측 상단 금고로 날아가 쌓입니다.</div>
+
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+let animMode = 'SPRITE'; // 'SPRITE' | 'TWEEN' | 'SPINE'
+
+const MODE_DESCRIPTIONS = {
+  SPRITE: '<strong>[Sprite Sheet 방식]</strong> 미리 오프스크린 캔버스에 생성된 4장의 프레임 이미지를 일정 주기로 교체합니다. 프레임 단위로 딱딱 끊어지는 레트로 아케이드 스타일입니다.',
+  TWEEN: '<strong>[Tween (Easing) 방식]</strong> 단일 이미지를 기반으로 스케일(Squash & Stretch), 회전, 위치 오프셋에 삼각함수 및 Easing 곡선을 적용해 탄력 있고 부드럽게 변형합니다.',
+  SPINE: '<strong>[Spine (Skeletal Bone) 방식]</strong> 루트(골반) → 몸통 → 머리/팔/다리/무기로 이어지는 계층형 뼈대(Bone)의 각도를 실시간 회전시켜 파츠가 유기적으로 연동됩니다.'
+};
+
+document.querySelectorAll('.toggle-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    animMode = btn.dataset.mode;
+    document.getElementById('modeDesc').innerHTML = MODE_DESCRIPTIONS[animMode];
+  });
+});
+
+// ==========================================
+// 1. 오프스크린 스프라이트 시트 생성기
+// ==========================================
+const spriteSheets = { enemy: [], tower: [], coin: [] };
+
+function generateSpriteSheets() {
+  // 적 4프레임
+  for (let f = 0; f < 4; f++) {
+    const off = document.createElement('canvas');
+    off.width = 48; off.height = 48;
+    const octx = off.getContext('2d');
+    octx.imageSmoothingEnabled = false;
+
+    const bounce = (f % 2 === 1) ? -4 : 0;
+
+    octx.fillStyle = '#991b1b';
+    octx.fillRect(14, 34 + (f === 0 ? -3 : 0), 7, 10);
+    octx.fillRect(27, 34 + (f === 2 ? -3 : 0), 7, 10);
+
+    octx.fillStyle = '#ef4444';
+    octx.fillRect(12, 14 + bounce, 24, 22);
+
+    octx.fillStyle = '#fef08a';
+    octx.fillRect(26, 18 + bounce, 6, 6);
+
+    octx.fillStyle = '#f8fafc';
+    octx.fillRect(14, 8 + bounce, 4, 6);
+    octx.fillRect(28, 8 + bounce, 4, 6);
+
+    spriteSheets.enemy.push(off);
+  }
+
+  // 타워 4프레임
+  for (let f = 0; f < 4; f++) {
+    const off = document.createElement('canvas');
+    off.width = 56; off.height = 56;
+    const octx = off.getContext('2d');
+
+    const recoil = (f === 2) ? -6 : (f === 3) ? -2 : 0;
+    octx.fillStyle = '#2563eb';
+    octx.fillRect(12, 12, 32, 32);
+    octx.fillStyle = '#93c5fd';
+    octx.fillRect(28 + recoil, 22, 22, 12);
+    if (f === 2) {
+      octx.fillStyle = '#fde047';
+      octx.beginPath();
+      octx.arc(50, 28, 6, 0, Math.PI * 2);
+      octx.fill();
+    }
+    spriteSheets.tower.push(off);
+  }
+
+  // 코인 4프레임 (회전 스프라이트)
+  const widths = [14, 10, 4, 10];
+  for (let f = 0; f < 4; f++) {
+    const off = document.createElement('canvas');
+    off.width = 24; off.height = 24;
+    const octx = off.getContext('2d');
+    const w = widths[f];
+    octx.fillStyle = '#eab308';
+    octx.fillRect(12 - w / 2, 4, w, 16);
+    octx.fillStyle = '#fef08a';
+    if (w >= 10) octx.fillRect(12 - w / 4, 7, w / 2, 10);
+    spriteSheets.coin.push(off);
+  }
+}
+generateSpriteSheets();
+
+// ==========================================
+// 2. 게임 상태 및 경로 설정
+// ==========================================
+let gold = 150;
+let hp = 10;
+let wave = 1;
+let time = 0;
+let bankPulse = 0; // 우측 상단 코인 금고 펄스 애니메이션
+
+// 캔버스 우측 상단 코인 스택 목표 지점
+const COIN_BANK_POS = { x: 742, y: 34 };
+
+const PATH = [
+  { x: 0, y: 100 },
+  { x: 220, y: 100 },
+  { x: 220, y: 360 },
+  { x: 560, y: 360 },
+  { x: 560, y: 180 },
+  { x: 800, y: 180 }
+];
+
+const enemies = [];
+const towers = [];
+const projectiles = [];
+const coins = [];
+const floatingTexts = [];
+
+function updateUI(pop = false) {
+  document.getElementById('uiGold').textContent = gold;
+  document.getElementById('uiHp').textContent = hp;
+  document.getElementById('uiWave').textContent = wave;
+  if (pop) {
+    bankPulse = 1.0;
+    const badge = document.getElementById('goldBadge');
+    badge.classList.remove('pop');
+    void badge.offsetWidth;
+    badge.classList.add('pop');
+    setTimeout(() => badge.classList.remove('pop'), 150);
+  }
+}
+
+// ==========================================
+// 3. 드롭 코인 (Drop -> Bounce -> Fly to Top-Right)
+// ==========================================
+class CoinDrop {
+  constructor(x, y, value) {
+    this.x = x;
+    this.y = y;
+    this.groundY = y + 14 + Math.random() * 10;
+    this.vx = (Math.random() - 0.5) * 90;
+    this.vy = -140 - Math.random() * 60;
+    this.value = value;
+    this.state = 'DROP'; // 'DROP' | 'FLY'
+    this.timer = 0;
+    this.bounces = 0;
+    this.spinTime = Math.random() * 5;
+
+    // 비행 보간용 시작 좌표
+    this.startX = 0;
+    this.startY = 0;
+    this.ctrlX = 0;
+    this.ctrlY = 0;
+    this.flyProgress = 0;
+  }
+
+  update(dt) {
+    this.spinTime += dt;
+
+    if (this.state === 'DROP') {
+      this.timer += dt;
+      this.vy += 580 * dt; // 중력
+      this.x += this.vx * dt;
+      this.y += this.vy * dt;
+
+      if (this.y >= this.groundY) {
+        this.y = this.groundY;
+        if (this.bounces < 2) {
+          this.vy = -this.vy * 0.45;
+          this.vx *= 0.6;
+          this.bounces++;
+        } else {
+          this.vy = 0;
+          this.vx = 0;
+        }
+      }
+
+      // 바닥에 떨어진 후 약 0.55초 뒤에 우측 상단 금고로 날아감
+      if (this.timer >= 0.65) {
+        this.state = 'FLY';
+        this.startX = this.x;
+        this.startY = this.y;
+        // 베지어 곡선 제어점 (위로 살짝 휘어지며 날아감)
+        this.ctrlX = (this.startX + COIN_BANK_POS.x) * 0.5 - 60;
+        this.ctrlY = Math.min(this.startY, COIN_BANK_POS.y) - 80;
+        this.flyProgress = 0;
+      }
+    } else if (this.state === 'FLY') {
+      this.flyProgress += dt * 2.3;
+      const t = Math.min(1, this.flyProgress);
+      // EaseInBack / EaseInCubic 조합으로 빨려들어가는 가속감
+      const ease = t * t * (2.2 * t - 1.2);
+      const u = 1 - Math.max(0, ease);
+      const e = Math.max(0, ease);
+
+      // 2차 베지어 곡선 이동
+      this.x = u * u * this.startX + 2 * u * e * this.ctrlX + e * e * COIN_BANK_POS.x;
+      this.y = u * u * this.startY + 2 * u * e * this.ctrlY + e * e * COIN_BANK_POS.y;
+
+      if (t >= 1) {
+        gold += this.value;
+        updateUI(true);
+        floatingTexts.push({
+          x: COIN_BANK_POS.x - 10,
+          y: COIN_BANK_POS.y + 24,
+          text: `+${this.value}`,
+          life: 0.7
+        });
+        return true; // 수집 완료
+      }
+    }
+    return false;
+  }
+
+  draw(ctx) {
+    ctx.save();
+
+    // 바닥 그림자 (DROP 상태일 때만)
+    if (this.state === 'DROP') {
+      const heightRatio = Math.max(0.3, 1 - (this.groundY - this.y) / 60);
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+      ctx.beginPath();
+      ctx.ellipse(this.x, this.groundY + 5, 8 * heightRatio, 3 * heightRatio, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.translate(this.x, this.y);
+
+    if (animMode === 'SPRITE') {
+      const f = Math.floor(this.spinTime * 12) % 4;
+      ctx.drawImage(spriteSheets.coin[f], -12, -12);
+    } else {
+      // Tween / Spine 모드: 부드러운 Y축 3D 회전 시뮬레이션
+      const scaleX = Math.max(0.2, Math.abs(Math.cos(this.spinTime * 8)));
+      ctx.scale(scaleX, 1);
+
+      ctx.fillStyle = '#eab308';
+      ctx.beginPath();
+      ctx.arc(0, 0, 8, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = '#fef08a';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 5, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+}
+
+// ==========================================
+// 4. 적(Enemy) 클래스 & 3종 렌더링 로직
+// ==========================================
+class Enemy {
+  constructor(hpMax, speed, reward) {
+    this.x = PATH[0].x;
+    this.y = PATH[0].y;
+    this.pathIndex = 0;
+    this.hp = hpMax;
+    this.maxHp = hpMax;
+    this.speed = speed;
+    this.reward = reward;
+    this.animTime = Math.random() * 10;
+    this.hitFlash = 0;
+    this.facing = 1;
+  }
+
+  update(dt) {
+    this.animTime += dt;
+    if (this.hitFlash > 0) this.hitFlash -= dt;
+
+    const target = PATH[this.pathIndex + 1];
+    if (!target) return true;
+
+    const dx = target.x - this.x;
+    const dy = target.y - this.y;
+    const dist = Math.hypot(dx, dy);
+    if (dx !== 0) this.facing = dx >= 0 ? 1 : -1;
+
+    if (dist < this.speed * dt) {
+      this.x = target.x;
+      this.y = target.y;
+      this.pathIndex++;
+      if (this.pathIndex >= PATH.length - 1) {
+        hp = Math.max(0, hp - 1);
+        updateUI();
+        return true;
+      }
+    } else {
+      this.x += (dx / dist) * this.speed * dt;
+      this.y += (dy / dist) * this.speed * dt;
+    }
+    return false;
+  }
+
+  draw(ctx) {
+    ctx.save();
+    ctx.translate(this.x, this.y);
+
+    // 체력바
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(-18, -36, 36, 5);
+    ctx.fillStyle = '#22c55e';
+    ctx.fillRect(-18, -36, 36 * (this.hp / this.maxHp), 5);
+
+    ctx.scale(this.facing, 1);
+
+    if (animMode === 'SPRITE') {
+      const frameIdx = Math.floor(this.animTime * 8) % 4;
+      ctx.drawImage(spriteSheets.enemy[frameIdx], -24, -28);
+
+    } else if (animMode === 'TWEEN') {
+      const cycle = this.animTime * 9;
+      const bounceY = -Math.abs(Math.sin(cycle)) * 8;
+      const stretch = Math.sin(cycle * 2) * 0.16;
+      const scaleX = 1 - stretch;
+      const scaleY = 1 + stretch;
+      const tilt = Math.sin(cycle) * 0.15;
+
+      ctx.translate(0, bounceY);
+      ctx.rotate(tilt);
+      ctx.scale(scaleX, scaleY);
+
+      ctx.fillStyle = this.hitFlash > 0 ? '#ffffff' : '#ef4444';
+      ctx.beginPath();
+      ctx.roundRect(-14, -18, 28, 28, 8);
+      ctx.fill();
+
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath();
+      ctx.arc(6, -6, 4, 0, Math.PI * 2);
+      ctx.fill();
+
+    } else if (animMode === 'SPINE') {
+      const walk = this.animTime * 8;
+      const hipY = Math.sin(walk * 2) * 2.5;
+      const leftLegAngle = Math.sin(walk) * 0.65;
+      const rightLegAngle = -Math.sin(walk) * 0.65;
+      const torsoAngle = Math.sin(walk) * 0.12;
+      const headAngle = -Math.sin(walk) * 0.15 + Math.cos(walk * 2) * 0.08;
+      const armAngle = -Math.sin(walk) * 0.5;
+
+      ctx.translate(0, hipY);
+
+      // 뒷다리
+      ctx.save();
+      ctx.translate(-3, 4);
+      ctx.rotate(rightLegAngle);
+      this.drawBone(ctx, 0, 0, 0, 12, '#7f1d1d', 5);
+      ctx.restore();
+
+      // 몸통
+      ctx.save();
+      ctx.rotate(torsoAngle);
+      this.drawBone(ctx, 0, 4, 0, -14, '#ef4444', 12);
+
+      // 머리
+      ctx.save();
+      ctx.translate(0, -14);
+      ctx.rotate(headAngle);
+      ctx.fillStyle = '#f87171';
+      ctx.beginPath();
+      ctx.arc(0, -6, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fef08a';
+      ctx.fillRect(3, -8, 4, 4);
+      ctx.restore();
+
+      // 팔
+      ctx.save();
+      ctx.translate(0, -8);
+      ctx.rotate(armAngle);
+      this.drawBone(ctx, 0, 0, 0, 11, '#fca5a5', 4);
+      ctx.restore();
+
+      ctx.restore();
+
+      // 앞다리
+      ctx.save();
+      ctx.translate(3, 4);
+      ctx.rotate(leftLegAngle);
+      this.drawBone(ctx, 0, 0, 0, 12, '#b91c1c', 5);
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  drawBone(ctx, x1, y1, x2, y2, color, width) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+
+    ctx.fillStyle = '#38bdf8';
+    ctx.beginPath();
+    ctx.arc(x1, y1, 2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+// ==========================================
+// 5. 타워(Tower) 클래스 & 3종 렌더링 로직
+// ==========================================
+class Tower {
+  constructor(x, y) {
+    this.x = x;
+    this.y = y;
+    this.range = 155;
+    this.cooldown = 0;
+    this.fireRate = 0.85;
+    this.angle = 0;
+    this.shootAnim = 0;
+  }
+
+  update(dt) {
+    if (this.cooldown > 0) this.cooldown -= dt;
+    if (this.shootAnim > 0) this.shootAnim = Math.max(0, this.shootAnim - dt * 3.5);
+
+    let target = null;
+    let minDist = this.range;
+    for (const e of enemies) {
+      const d = Math.hypot(e.x - this.x, e.y - this.y);
+      if (d < minDist) {
+        minDist = d;
+        target = e;
+      }
+    }
+
+    if (target) {
+      this.angle = Math.atan2(target.y - this.y, target.x - this.x);
+      if (this.cooldown <= 0) {
+        this.cooldown = this.fireRate;
+        this.shootAnim = 1.0;
+        projectiles.push({
+          x: this.x + Math.cos(this.angle) * 20,
+          y: this.y + Math.sin(this.angle) * 20,
+          vx: Math.cos(this.angle) * 390,
+          vy: Math.sin(this.angle) * 390,
+          damage: 25
+        });
+      }
+    }
+  }
+
+  draw(ctx) {
+    ctx.save();
+    ctx.translate(this.x, this.y);
+
+    ctx.fillStyle = '#334155';
+    ctx.beginPath();
+    ctx.arc(0, 0, 20, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.rotate(this.angle);
+
+    if (animMode === 'SPRITE') {
+      let frame = 0;
+      if (this.shootAnim > 0.7) frame = 2;
+      else if (this.shootAnim > 0.35) frame = 3;
+      else if (this.shootAnim > 0.05) frame = 1;
+      ctx.drawImage(spriteSheets.tower[frame], -28, -28);
+
+    } else if (animMode === 'TWEEN') {
+      const t = this.shootAnim;
+      const recoilX = -Math.sin(t * Math.PI) * 9;
+      const scaleX = 1 - Math.sin(t * Math.PI) * 0.22;
+      const scaleY = 1 + Math.sin(t * Math.PI) * 0.25;
+
+      ctx.translate(recoilX, 0);
+      ctx.scale(scaleX, scaleY);
+
+      ctx.fillStyle = '#3b82f6';
+      ctx.beginPath();
+      ctx.roundRect(-14, -14, 28, 28, 6);
+      ctx.fill();
+
+      ctx.fillStyle = '#93c5fd';
+      ctx.fillRect(8, -5, 18, 10);
+
+    } else if (animMode === 'SPINE') {
+      const t = this.shootAnim;
+      const recoil = Math.sin(t * Math.PI) * 8;
+      const clawOpen = Math.sin(t * Math.PI) * 0.45;
+
+      ctx.save();
+      ctx.translate(0, -8);
+      ctx.rotate(-clawOpen);
+      ctx.fillStyle = '#60a5fa';
+      ctx.fillRect(0, -3, 20, 5);
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(0, 8);
+      ctx.rotate(clawOpen);
+      ctx.fillStyle = '#60a5fa';
+      ctx.fillRect(0, -2, 20, 5);
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(-recoil, 0);
+      ctx.fillStyle = '#1d4ed8';
+      ctx.beginPath();
+      ctx.arc(0, 0, 13, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#e0f2fe';
+      ctx.fillRect(6, -4, 20, 8);
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.arc(0, 0, 3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+}
+
+// ==========================================
+// 6. 우측 상단 코인 스택(금고) UI 렌더링
+// ==========================================
+function drawCoinBank(ctx) {
+  ctx.save();
+  const bx = 635;
+  const by = 14;
+  const bw = 152;
+  const bh = 42;
+
+  const scale = 1 + bankPulse * 0.08;
+  ctx.translate(bx + bw / 2, by + bh / 2);
+  ctx.scale(scale, scale);
+  ctx.translate(-(bx + bw / 2), -(by + bh / 2));
+
+  // 배경 박스
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+  ctx.strokeStyle = bankPulse > 0.1 ? '#facc15' : '#475569';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(bx, by, bw, bh, 10);
+  ctx.fill();
+  ctx.stroke();
+
+  // 쌓여있는 코인 더미 아이콘 (골드 양에 따라 최대 6층까지 쌓임)
+  const stackCount = Math.min(6, Math.max(1, Math.floor(gold / 35)));
+  const iconX = bx + 26;
+  const baseY = by + 31;
+
+  for (let i = 0; i < stackCount; i++) {
+    const sy = baseY - i * 3.5;
+    ctx.fillStyle = '#ca8a04';
+    ctx.beginPath();
+    ctx.ellipse(iconX, sy + 1.5, 11, 4.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#facc15';
+    ctx.beginPath();
+    ctx.ellipse(iconX, sy, 11, 4.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = '#fef08a';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+
+  // 골드 텍스트
+  ctx.fillStyle = '#facc15';
+  ctx.font = 'bold 16px sans-serif';
+  ctx.textAlign = 'right';
+  ctx.fillText(`${gold} G`, bx + bw - 14, by + 27);
+
+  ctx.restore();
+}
+
+// ==========================================
+// 7. 메인 루프 및 입력 처리
+// ==========================================
+let spawnTimer = 0;
+let spawnedInWave = 0;
+
+canvas.addEventListener('click', (e) => {
+  const rect = canvas.getBoundingClientRect();
+  const x = (e.clientX - rect.left) * (canvas.width / rect.width);
+  const y = (e.clientY - rect.top) * (canvas.height / rect.height);
+
+  if (gold < 50) return;
+
+  // 우측 상단 코인 금고 영역 클릭 방지
+  if (x > 620 && y < 70) return;
+
+  for (let i = 0; i < PATH.length - 1; i++) {
+    const p1 = PATH[i], p2 = PATH[i + 1];
+    if (pointToSegmentDist(x, y, p1.x, p1.y, p2.x, p2.y) < 38) return;
+  }
+
+  for (const t of towers) {
+    if (Math.hypot(t.x - x, t.y - y) < 42) return;
+  }
+
+  gold -= 50;
+  updateUI();
+  towers.push(new Tower(x, y));
+});
+
+function pointToSegmentDist(px, py, x1, y1, x2, y2) {
+  const l2 = (x2 - x1) ** 2 + (y2 - y1) ** 2;
+  if (l2 === 0) return Math.hypot(px - x1, py - y1);
+  let t = ((px - x1) * (x2 - x1) + (py - y1) * (y2 - y1)) / l2;
+  t = Math.max(0, Math.min(1, t));
+  return Math.hypot(px - (x1 + t * (x2 - x1)), py - (y1 + t * (y2 - y1)));
+}
+
+let lastTime = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - lastTime) / 1000);
+  lastTime = now;
+  time += dt;
+
+  if (bankPulse > 0) bankPulse = Math.max(0, bankPulse - dt * 5);
+
+  spawnTimer -= dt;
+  if (spawnTimer <= 0) {
+    enemies.push(new Enemy(60 + wave * 25, 65 + wave * 3, 15));
+    spawnTimer = Math.max(0.5, 1.4 - wave * 0.08);
+    spawnedInWave++;
+    if (spawnedInWave >= 8 + wave * 2) {
+      wave++;
+      spawnedInWave = 0;
+      updateUI();
+    }
+  }
+
+  for (let i = enemies.length - 1; i >= 0; i--) {
+    if (enemies[i].update(dt)) enemies.splice(i, 1);
+  }
+  for (const t of towers) t.update(dt);
+
+  for (let i = projectiles.length - 1; i >= 0; i--) {
+    const p = projectiles[i];
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+
+    let hit = false;
+    for (let j = enemies.length - 1; j >= 0; j--) {
+      const e = enemies[j];
+      if (Math.hypot(e.x - p.x, e.y - p.y) < 18) {
+        e.hp -= p.damage;
+        e.hitFlash = 0.08;
+        hit = true;
+        if (e.hp <= 0) {
+          // 몬스터 처치 시 코인 3개(각 5G = 총 15G) 드롭
+          const dropCount = 3;
+          const perCoin = Math.floor(e.reward / dropCount);
+          for (let c = 0; c < dropCount; c++) {
+            coins.push(new CoinDrop(e.x, e.y, perCoin));
+          }
+          enemies.splice(j, 1);
+        }
+        break;
+      }
+    }
+    if (hit || p.x < 0 || p.x > canvas.width || p.y < 0 || p.y > canvas.height) {
+      projectiles.splice(i, 1);
+    }
+  }
+
+  // 드롭된 코인 업데이트
+  for (let i = coins.length - 1; i >= 0; i--) {
+    if (coins[i].update(dt)) {
+      coins.splice(i, 1);
+    }
+  }
+
+  // 획득 텍스트 업데이트
+  for (let i = floatingTexts.length - 1; i >= 0; i--) {
+    floatingTexts[i].y -= 25 * dt;
+    floatingTexts[i].life -= dt;
+    if (floatingTexts[i].life <= 0) floatingTexts.splice(i, 1);
+  }
+
+  // 렌더링
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // 배경 그리드
+  ctx.strokeStyle = '#222f46';
+  ctx.lineWidth = 1;
+  for (let gx = 0; gx < canvas.width; gx += 40) {
+    ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, canvas.height); ctx.stroke();
+  }
+  for (let gy = 0; gy < canvas.height; gy += 40) {
+    ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(canvas.width, gy); ctx.stroke();
+  }
+
+  // 적 이동 경로
+  ctx.strokeStyle = '#0f172a';
+  ctx.lineWidth = 44;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  PATH.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+  ctx.stroke();
+
+  ctx.strokeStyle = '#334155';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([8, 8]);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  for (const t of towers) t.draw(ctx);
+  for (const e of enemies) e.draw(ctx);
+
+  // 투사체
+  ctx.fillStyle = '#fde047';
+  for (const p of projectiles) {
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // 좌측 상단 현재 렌더링 모드 배지
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+  ctx.beginPath();
+  ctx.roundRect(14, 14, 196, 32, 8);
+  ctx.fill();
+  ctx.fillStyle = '#38bdf8';
+  ctx.font = 'bold 13px sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText(`MODE: ${animMode} ANIMATION`, 26, 35);
+
+  // 우측 상단 코인 스택 금고 UI
+  drawCoinBank(ctx);
+
+  // 날아가는 코인 (UI 위에 그려지도록 최상단 레이어 렌더링)
+  for (const c of coins) c.draw(ctx);
+
+  // +5 플로팅 텍스트
+  for (const ft of floatingTexts) {
+    ctx.fillStyle = `rgba(250, 204, 21, ${Math.min(1, ft.life * 2)})`;
+    ctx.font = 'bold 13px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(ft.text, ft.x, ft.y);
+  }
+
+  requestAnimationFrame(loop);
+}
+
+towers.push(new Tower(150, 200));
+towers.push(new Tower(400, 280));
+updateUI();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

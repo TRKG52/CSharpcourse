@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1050 480" width="1050" height="480">
+  <defs>
+    <style>
+      .bg { fill: #f8fafc; }
+      .title { font: bold 19px 'Segoe UI', Arial, sans-serif; fill: #0f172a; }
+      .subtitle { font: 13px 'Segoe UI', Arial, sans-serif; fill: #475569; }
+      .step-box { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; rx: 8; }
+      .step-head { font: bold 14px 'Segoe UI', Arial, sans-serif; fill: #1e3a8a; }
+      .plat { fill: #94a3b8; stroke: #334155; stroke-width: 1.5; }
+      .player-prev { fill: #e2e8f0; stroke: #64748b; stroke-width: 1.5; stroke-dasharray: 4,3; }
+      .player-curr { fill: #3b82f6; fill-opacity: 0.25; stroke: #2563eb; stroke-width: 2; }
+      .player-snap { fill: #22c55e; fill-opacity: 0.25; stroke: #16a34a; stroke-width: 2; }
+      .lbl { font: 12px 'Consolas', monospace; fill: #0f172a; }
+      .lbl-sm { font: 11px 'Segoe UI', sans-serif; fill: #334155; }
+      .vec-x { stroke: #ea580c; stroke-width: 2; fill: none; }
+      .vec-y { stroke: #dc2626; stroke-width: 2; fill: none; }
+      .vec-ok { stroke: #16a34a; stroke-width: 2; fill: none; }
+    </style>
+    <marker id="arr-x" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <polygon points="0,0 8,4 0,8" fill="#ea580c"/>
+    </marker>
+    <marker id="arr-y" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <polygon points="0,0 8,4 0,8" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-ok" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <polygon points="0,0 8,4 0,8" fill="#16a34a"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" width="1050" height="480"/>
+  <text x="30" y="35" class="title">Algorithm 1: Axis-Separated AABB &amp; One-Way Platform Resolution</text>
+  <text x="30" y="55" class="subtitle">Preventing corner snagging and allowing upward jump-through with top-surface landing snap</text>
+
+  <!-- Step 1 -->
+  <rect x="30" y="75" width="315" height="375" class="step-box"/>
+  <text x="48" y="102" class="step-head">Step 1: Save prevBottom &amp; X-Move</text>
+  <text x="48" y="122" class="lbl-sm">Record bottom edge before Y movement,</text>
+  <text x="48" y="138" class="lbl-sm">then resolve horizontal X collision first.</text>
+
+  <rect x="65" y="290" width="240" height="18" class="plat"/>
+  <text x="135" y="303" class="lbl">Platform (Y = 17)</text>
+
+  <rect x="90" y="185" width="48" height="60" class="player-prev"/>
+  <text x="95" y="218" class="lbl">Prev</text>
+  <line x1="80" y1="245" x2="220" y2="245" stroke="#64748b" stroke-dasharray="3,3"/>
+  <text x="82" y="262" class="lbl">prevBottom &lt;= plat.Y</text>
+
+  <line x1="138" y1="215" x2="180" y2="215" class="vec-x" marker-end="url(#arr-x)"/>
+  <text x="142" y="205" class="lbl" fill="#ea580c">_velX * dt</text>
+
+  <rect x="185" y="185" width="48" height="60" class="player-curr"/>
+  <text x="192" y="218" class="lbl">X-New</text>
+
+  <text x="48" y="355" class="lbl">prevBottom = Y + Height</text>
+  <text x="48" y="375" class="lbl">Player.X += _velX * dt</text>
+  <text x="48" y="395" class="lbl-sm">• Solid walls block X movement.</text>
+  <text x="48" y="413" class="lbl-sm">• One-way platforms are ignored on X.</text>
+
+  <!-- Step 2 -->
+  <rect x="368" y="75" width="315" height="375" class="step-box"/>
+  <text x="386" y="102" class="step-head">Step 2: Apply Gravity (Y-Move)</text>
+  <text x="386" y="122" class="lbl-sm">Update Y position with gravity and</text>
+  <text x="386" y="138" class="lbl-sm">check AABB BoxCollider overlap.</text>
+
+  <rect x="403" y="290" width="240" height="18" class="plat"/>
+  <text x="473" y="303" class="lbl">Platform (Y = 17)</text>
+
+  <rect x="523" y="185" width="48" height="60" class="player-prev"/>
+  <line x1="547" y1="245" x2="547" y2="295" class="vec-y" marker-end="url(#arr-y)"/>
+  <text x="556" y="272" class="lbl" fill="#dc2626">_velY * dt</text>
+
+  <rect x="523" y="242" width="48" height="60" class="player-curr"/>
+  <text x="435" y="268" class="lbl" fill="#dc2626">Overlap!</text>
+
+  <text x="386" y="355" class="lbl">Player.Y += _velY * dt</text>
+  <text x="386" y="375" class="lbl">if (pCol.Intersects(oCol))</text>
+  <text x="386" y="395" class="lbl-sm">• Jumping up (_velY &lt; 0): Pass through.</text>
+  <text x="386" y="413" class="lbl-sm">• Falling down (_velY &gt; 0): Check snap.</text>
+
+  <!-- Step 3 -->
+  <rect x="705" y="75" width="315" height="375" class="step-box"/>
+  <text x="723" y="102" class="step-head">Step 3: Top-Surface Landing Snap</text>
+  <text x="723" y="122" class="lbl-sm">Snap player bottom to platform top</text>
+  <text x="723" y="138" class="lbl-sm">and enable jump state (_isGrounded).</text>
+
+  <rect x="740" y="290" width="240" height="18" class="plat"/>
+  <text x="810" y="303" class="lbl">Platform (Y = 17)</text>
+
+  <rect x="860" y="230" width="48" height="60" class="player-snap"/>
+  <text x="865" y="264" class="lbl">Landed</text>
+  <line x1="920" y1="302" x2="920" y2="290" class="vec-ok" marker-end="url(#arr-ok)"/>
+  <text x="928" y="285" class="lbl" fill="#16a34a">Snap!</text>
+
+  <text x="723" y="355" class="lbl">if (_velY &gt; 0 &amp;&amp; prevBottom &lt;= obj.Y+0.5)</text>
+  <text x="723" y="375" class="lbl">  Player.Y = obj.Y - pCol.Height;</text>
+  <text x="723" y="395" class="lbl">  _velY = 0; _isGrounded = true;</text>
+  <text x="723" y="415" class="lbl-sm">• Time Complexity: O(N) per frame.</text>
+</svg>

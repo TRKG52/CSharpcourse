@@ -1,0 +1,16 @@
+C:\게임 개발 계좌제\@CSharpcourse\Myengine\ConsoleEngine_V0.9\123\obj\Debug\net9.0\ConsolePlatformerBoshy.GeneratedMSBuildEditorConfig.editorconfig
+C:\게임 개발 계좌제\@CSharpcourse\Myengine\ConsoleEngine_V0.9\123\obj\Debug\net9.0\ConsolePlatformerBoshy.AssemblyInfoInputs.cache
+C:\게임 개발 계좌제\@CSharpcourse\Myengine\ConsoleEngine_V0.9\123\obj\Debug\net9.0\ConsolePlatformerBoshy.AssemblyInfo.cs
+C:\게임 개발 계좌제\@CSharpcourse\Myengine\ConsoleEngine_V0.9\123\obj\Debug\net9.0\ConsolePlatformerBoshy.csproj.CoreCompileInputs.cache
+C:\게임 개발 계좌제\@CSharpcourse\Myengine\ConsoleEngine_V0.9\123\obj\Debug\net9.0\ConsolePlatformerBoshy.sourcelink.json
+C:\게임 개발 계좌제\@CSharpcourse\Myengine\ConsoleEngine_V0.9\123\bin\Debug\net9.0\ConsolePlatformerBoshy.exe
+C:\게임 개발 계좌제\@CSharpcourse\Myengine\ConsoleEngine_V0.9\123\bin\Debug\net9.0\ConsolePlatformerBoshy.deps.json
+C:\게임 개발 계좌제\@CSharpcourse\Myengine\ConsoleEngine_V0.9\123\bin\Debug\net9.0\ConsolePlatformerBoshy.runtimeconfig.json
+C:\게임 개발 계좌제\@CSharpcourse\Myengine\ConsoleEngine_V0.9\123\bin\Debug\net9.0\ConsolePlatformerBoshy.dll
+C:\게임 개발 계좌제\@CSharpcourse\Myengine\ConsoleEngine_V0.9\123\bin\Debug\net9.0\ConsolePlatformerBoshy.pdb
+C:\게임 개발 계좌제\@CSharpcourse\Myengine\ConsoleEngine_V0.9\123\obj\Debug\net9.0\ConsolePlatformerBoshy.dll
+C:\게임 개발 계좌제\@CSharpcourse\Myengine\ConsoleEngine_V0.9\123\obj\Debug\net9.0\refint\ConsolePlatformerBoshy.dll
+C:\게임 개발 계좌제\@CSharpcourse\Myengine\ConsoleEngine_V0.9\123\obj\Debug\net9.0\ConsolePlatformerBoshy.pdb
+C:\게임 개발 계좌제\@CSharpcourse\Myengine\ConsoleEngine_V0.9\123\obj\Debug\net9.0\ConsolePlatformerBoshy.genruntimeconfig.cache
+C:\게임 개발 계좌제\@CSharpcourse\Myengine\ConsoleEngine_V0.9\123\obj\Debug\net9.0\ref\ConsolePlatformerBoshy.dll
+C:\게임 개발 계좌제\@CSharpcourse\Myengine\ConsoleEngine_V0.9\123\obj\Debug\net9.0\ConsoleP.CAD45990.Up2Date

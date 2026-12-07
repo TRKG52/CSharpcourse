@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>SPINE 2D SKELETAL BULLET DEFENSE</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  body {
+    background-color: #0b0d14;
+    color: #e2e8f0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    overflow: hidden;
+  }
+  #top-bar {
+    width: 960px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    padding: 10px 18px;
+    background: #141926;
+    border: 1px solid #2d3748;
+    border-radius: 8px;
+  }
+  .hud-group { display: flex; gap: 22px; align-items: center; }
+  .hud-text { font-size: 14px; font-weight: 700; letter-spacing: 0.5px; }
+  .hp-color { color: #ff4757; }
+  .wave-color { color: #1e90ff; }
+  .score-color { color: #ffa502; }
+  .btn-group { display: flex; gap: 10px; }
+  .btn {
+    border: none;
+    padding: 7px 13px;
+    font-weight: 700;
+    font-size: 12px;
+    cursor: pointer;
+    border-radius: 5px;
+    transition: all 0.15s ease;
+  }
+  #bone-btn { background: #2f3542; color: #00ffcc; border: 1px solid #00ffcc; }
+  #bone-btn.active { background: #00ffcc; color: #0b0d14; }
+  #download-btn { background: #1e90ff; color: #fff; }
+  #download-btn:hover { background: #3742fa; }
+  #game-wrapper {
+    position: relative;
+    width: 960px;
+    height: 620px;
+    border: 2px solid #2d3748;
+    border-radius: 8px;
+    box-shadow: 0 12px 35px rgba(0,0,0,0.85);
+    background: #0f131f;
+    overflow: hidden;
+  }
+  canvas { display: block; width: 100%; height: 100%; }
+  #spine-badge {
+    position: absolute;
+    top: 12px;
+    left: 14px;
+    background: rgba(15, 19, 31, 0.8);
+    border: 1px solid #00ffcc55;
+    padding: 6px 10px;
+    border-radius: 5px;
+    font-size: 11px;
+    color: #00ffcc;
+    pointer-events: none;
+    line-height: 1.4;
+  }
+  #overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(11, 13, 20, 0.88);
+    backdrop-filter: blur(5px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px;
+  }
+  #overlay h1 {
+    font-size: 32px;
+    color: #fff;
+    margin-bottom: 10px;
+    letter-spacing: 2px;
+    text-shadow: 0 0 15px rgba(0, 255, 204, 0.5);
+  }
+  #overlay p { font-size: 14px; color: #a4b0be; margin-bottom: 22px; line-height: 1.7; max-width: 680px; }
+  .feature-pills { display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; justify-content: center; }
+  .pill {
+    background: #1e272e;
+    border: 1px solid #00ffcc66;
+    color: #00ffcc;
+    padding: 5px 11px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  #start-btn {
+    background: linear-gradient(135deg, #00ffcc, #1e90ff);
+    color: #0b0d14;
+    border: none;
+    padding: 13px 34px;
+    font-size: 16px;
+    font-weight: 800;
+    border-radius: 6px;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(0, 255, 204, 0.35);
+  }
+  #start-btn:hover { transform: translateY(-2px); }
+</style>
+</head>
+<body>
+
+<div id="top-bar">
+  <div class="hud-group">
+    <div class="hud-text hp-color">CORE SHIELD: <span id="hp-val">100</span>%</div>
+    <div class="hud-text wave-color">WAVE: <span id="wave-val">1</span></div>
+    <div class="hud-text score-color">SCORE: <span id="score-val">0</span></div>
+  </div>
+  <div class="btn-group">
+    <button id="bone-btn" class="active" onclick="toggleBones()">BONE DEBUG: ON [B]</button>
+    <button id="download-btn" onclick="downloadHTML()">HTML 파일 다운로드</button>
+  </div>
+</div>
+
+<div id="game-wrapper">
+  <canvas id="gameCanvas" width="960" height="620"></canvas>
+  <div id="spine-badge">
+    <b>SPINE 2D SKELETAL RUNTIME</b><br>
+    • 계층 본(Hierarchical Bones) & 스킨 부착<br>
+    • 애니메이션 블렌딩(Mix) & 멀티 트랙 합성<br>
+    • 마우스 조준 IK 타겟팅 & 실제 본 소켓 발사
+  </div>
+  <div id="overlay">
+    <h1 id="overlay-title">SPINE SKELETAL DEFENSE</h1>
+    <p id="overlay-desc">
+      스프라이트 시트나 단순 도형 이동이 아닌, <b>계층적 뼈대(Bone Hierarchy), 스킨(Slot Attachment), IK 조준 제약, 애니메이션 블렌딩(Animation Mixing)</b>을 구현한 스파인(Spine) 2D 방식 탄막 슈팅 디펜스입니다.
+    </p>
+    <div class="feature-pills">
+      <div class="pill">1. 다관절 본 계층 구조 (Root → Torso → Wings / Turrets)</div>
+      <div class="pill">2. 실시간 IK 마우스 포탑 조준</div>
+      <div class="pill">3. Track 0(호흡/비행) + Track 1(반동/피격) 블렌딩</div>
+      <div class="pill">4. 본 월드 좌표(Muzzle Socket) 탄막 생성</div>
+    </div>
+    <button id="start-btn" onclick="startGame()">START SKELETAL ENGINE</button>
+  </div>
+</div>
+
+<script>
+let showBones = true;
+
+function toggleBones() {
+  showBones = !showBones;
+  const btn = document.getElementById('bone-btn');
+  btn.innerText = showBones ? 'BONE DEBUG: ON [B]' : 'BONE DEBUG: OFF [B]';
+  btn.classList.toggle('active', showBones);
+}
+
+function downloadHTML() {
+  const htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+  const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "spine_bullet_defense.html";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// ============================================================================
+// SPINE 2D SKELETAL ANIMATION RUNTIME ENGINE (순수 JS 스파인 런타임 구현)
+// - Bone Hierarchy (부모-자식 아핀 행렬 변환 전파)
+// - IK Constraint (타겟 좌표를 향한 실시간 역기구학 회전 계산)
+// - Animation Track & Mixing (기본 루프 트랙 + 일회성 액션 트랙 가중치 블렌딩)
+// - Slot & Procedural Mesh Skinning (본에 바인딩된 파츠 렌더링)
+// ============================================================================
+
+class Bone {
+  constructor(name, parent = null, length = 20, x = 0, y = 0, rotation = 0, scaleX = 1, scaleY = 1) {
+    this.name = name;
+    this.parent = parent;
+    this.children = [];
+    if (parent) parent.children.push(this);
+
+    this.length = length;
+    // Setup Pose (기본 바인드 포즈)
+    this.setupX = x; this.setupY = y;
+    this.setupRotation = rotation;
+    this.setupScaleX = scaleX; this.setupScaleY = scaleY;
+
+    // Local Pose (애니메이션 적용 후 로컬 좌표)
+    this.x = x; this.y = y;
+    this.rotation = rotation;
+    this.scaleX = scaleX; this.scaleY = scaleY;
+
+    // World Transform Matrix (a, b, c, d, worldX, worldY)
+    this.a = 1; this.b = 0; this.c = 0; this.d = 1;
+    this.worldX = 0; this.worldY = 0;
+    this.worldRotation = 0;
+  }
+
+  setToSetupPose() {
+    this.x = this.setupX;
+    this.y = this.setupY;
+    this.rotation = this.setupRotation;
+    this.scaleX = this.setupScaleX;
+    this.scaleY = this.setupScaleY;
+  }
+
+  updateWorldTransform() {
+    const rad = this.rotation * Math.PI / 180;
+    const cos = Math.cos(rad);
+    const sin = Math.sin(rad);
+    const la = cos * this.scaleX;
+    const lb = -sin * this.scaleY;
+    const lc = sin * this.scaleX;
+    const ld = cos * this.scaleY;
+
+    if (!this.parent) {
+      this.a = la; this.b = lb;
+      this.c = lc; this.d = ld;
+      this.worldX = this.x;
+      this.worldY = this.y;
+      this.worldRotation = this.rotation;
+    } else {
+      const p = this.parent;
+      this.a = p.a * la + p.b * lc;
+      this.b = p.a * lb + p.b * ld;
+      this.c = p.c * la + p.d * lc;
+      this.d = p.c * lb + p.d * ld;
+      this.worldX = p.worldX + p.a * this.x + p.b * this.y;
+      this.worldY = p.worldY + p.c * this.x + p.d * this.y;
+      this.worldRotation = p.worldRotation + this.rotation;
+    }
+
+    for (let i = 0; i < this.children.length; i++) {
+      this.children[i].updateWorldTransform();
+    }
+  }
+
+  // 본의 끝점(Tip / Muzzle Socket) 월드 좌표 반환
+  getTipWorldPosition() {
+    return {
+      x: this.worldX + this.a * this.length,
+      y: this.worldY + this.c * this.length
+    };
+  }
+}
+
+class Skeleton {
+  constructor(x = 0, y = 0) {
+    this.bones = [];
+    this.boneMap = {};
+    this.slots = [];
+    this.ikConstraints = [];
+    this.root = this.addBone('root', null, 0, x, y, 0);
+  }
+
+  addBone(name, parentName, length, x = 0, y = 0, rotation = 0, scaleX = 1, scaleY = 1) {
+    const parent = parentName ? this.boneMap[parentName] : null;
+    const bone = new Bone(name, parent, length, x, y, rotation, scaleX, scaleY);
+    this.bones.push(bone);
+    this.boneMap[name] = bone;
+    return bone;
+  }
+
+  addSlot(name, boneName, drawFn) {
+    this.slots.push({ name, bone: this.boneMap[boneName], drawFn, tint: null });
+  }
+
+  // 실시간 IK 제약 조건 추가 (특정 본이 타겟 월드 좌표를 향하도록 역산)
+  addAimIK(boneName, getTargetPos, mix = 1.0, offsetAngle = 0) {
+    this.ikConstraints.push({
+      bone: this.boneMap[boneName],
+      getTargetPos,
+      mix,
+      offsetAngle
+    });
+  }
+
+  setToSetupPose() {
+    for (const b of this.bones) b.setToSetupPose();
+  }
+
+  updateWorldTransform() {
+    this.root.updateWorldTransform();
+    // IK 제약 조건 적용 후 하위 본 재계산 (Spine 런타임 핵심 파이프라인)
+    for (const ik of this.ikConstraints) {
+      const target = ik.getTargetPos();
+      if (!target) continue;
+      const b = ik.bone;
+      const dx = target.x - b.worldX;
+      const dy = target.y - b.worldY;
+      const targetWorldAngle = Math.atan2(dy, dx) * 180 / Math.PI + ik.offsetAngle;
+      const parentWorldRot = b.parent ? b.parent.worldRotation : 0;
+      let desiredLocalRot = targetWorldAngle - parentWorldRot;
+      // 각도 최단 보간 (-180 ~ 180)
+      while (desiredLocalRot - b.rotation > 180) desiredLocalRot -= 360;
+      while (desiredLocalRot - b.rotation < -180) desiredLocalRot += 360;
+      b.rotation += (desiredLocalRot - b.rotation) * ik.mix;
+      b.updateWorldTransform();
+    }
+  }
+
+  draw(ctx, debugBones = false) {
+    // 1. 슬롯 스킨 렌더링 (본의 아핀 행렬을 컨텍스트에 직접 적용)
+    for (const slot of this.slots) {
+      const b = slot.bone;
+      ctx.save();
+      ctx.transform(b.a, b.c, b.b, b.d, b.worldX, b.worldY);
+      slot.drawFn(ctx, slot.tint);
+      ctx.restore();
+    }
+
+    // 2. Spine 에디터 스타일 본 디버그 오버레이 (계층 뼈대 시각화)
+    if (debugBones) {
+      for (const b of this.bones) {
+        if (b.name === 'root') continue;
+        const tip = b.getTipWorldPosition();
+        const rad = Math.atan2(tip.y - b.worldY, tip.x - b.worldX);
+        const len = Math.hypot(tip.x - b.worldX, tip.y - b.worldY);
+
+        ctx.save();
+        ctx.translate(b.worldX, b.worldY);
+        ctx.rotate(rad);
+
+        // 본 다이아몬드 쉐입 (Spine 고유 본 모양)
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.min(6, len * 0.25), -3.5);
+        ctx.lineTo(len, 0);
+        ctx.lineTo(Math.min(6, len * 0.25), 3.5);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(0, 255, 204, 0.28)';
+        ctx.fill();
+        ctx.strokeStyle = '#00ffcc';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        // 관절 조인트 원
+        ctx.beginPath();
+        ctx.arc(0, 0, 2.8, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffec27';
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+  }
+}
+
+// AnimationState: 멀티 트랙 애니메이션 및 가중치 블렌딩(Mix) 컨트롤러
+class AnimationState {
+  constructor(skeleton) {
+    this.skeleton = skeleton;
+    this.tracks = {}; // trackIndex -> { anim, time, loop, alpha, mixDuration, mixTime, duration }
+  }
+
+  setAnimation(trackIndex, animFn, loop = true, duration = 1.0, mixDuration = 0.15) {
+    this.tracks[trackIndex] = {
+      animFn,
+      time: 0,
+      loop,
+      duration,
+      mixDuration,
+      mixTime: 0,
+      alpha: 1.0
+    };
+  }
+
+  update(dt) {
+    this.skeleton.setToSetupPose();
+    const sortedIndices = Object.keys(this.tracks).map(Number).sort((a, b) => a - b);
+
+    for (const idx of sortedIndices) {
+      const tr = this.tracks[idx];
+      if (!tr) continue;
+      tr.time += dt;
+      tr.mixTime += dt;
+
+      let alpha = tr.mixDuration > 0 ? Math.min(1, tr.mixTime / tr.mixDuration) : 1;
+      if (!tr.loop && tr.time >= tr.duration) {
+        // 비루프 트랙 종료 시 페이드아웃 블렌딩 후 제거
+        const fadeOut = 1 - Math.min(1, (tr.time - tr.duration) / 0.12);
+        if (fadeOut <= 0) {
+          delete this.tracks[idx];
+          continue;
+        }
+        alpha *= fadeOut;
+      }
+
+      const normTime = tr.loop ? (tr.time % tr.duration) / tr.duration : Math.min(1, tr.time / tr.duration);
+      tr.animFn(this.skeleton, normTime, tr.time, alpha);
+    }
+  }
+}
+
+// ============================================================================
+// 캐릭터 & 적군 스파인 리그(RIG) 팩토리
+// ============================================================================
+
+// 1. 플레이어 아케인 메카닉 리그 (다관절 날개, 부유 건포드, IK 주포, 코어 링)
+function createPlayerRig(x, y, getMousePos) {
+  const skel = new Skeleton(x, y);
+
+  // 계층적 본 트리 구성
+  skel.addBone('torso', 'root', 28, 0, 14, -90);
+  skel.addBone('cockpit', 'torso', 14, 10, 0, 0);
+  // 좌/우 메인 윙 + 서브 플랩 (2단 관절)
+  skel.addBone('wingL_main', 'torso', 32, 12, -8, -125);
+  skel.addBone('wingL_tip', 'wingL_main', 26, 32, 0, -25);
+  skel.addBone('wingR_main', 'torso', 32, 12, 8, 125);
+  skel.addBone('wingR_tip', 'wingR_main', 26, 32, 0, 25);
+  // 좌/우 독립 부유 비트 포드 (IK 타겟팅)
+  skel.addBone('podL', 'root', 22, -46, 8, -90);
+  skel.addBone('podR', 'root', 22, 46, 8, -90);
+  // 중앙 레일건 터렛 (IK 타겟팅)
+  skel.addBone('turret', 'torso', 30, 18, 0, 0);
+
+  // IK 제약 조건: 포탑과 좌우 건포드가 마우스 커서를 실시간 추적
+  skel.addAimIK('turret', getMousePos, 0.85, 0);
+  skel.addAimIK('podL', getMousePos, 0.65, 0);
+  skel.addAimIK('podR', getMousePos, 0.65, 0);
+
+  // 슬롯(스킨 파츠) 바인딩
+  skel.addSlot('wingL_tip_skin', 'wingL_tip', (ctx) => {
+    ctx.fillStyle = '#00a8ff';
+    ctx.beginPath(); ctx.moveTo(0, -3); ctx.lineTo(26, 0); ctx.lineTo(6, 7); ctx.closePath(); ctx.fill();
+  });
+  skel.addSlot('wingR_tip_skin', 'wingR_tip', (ctx) => {
+    ctx.fillStyle = '#00a8ff';
+    ctx.beginPath(); ctx.moveTo(0, 3); ctx.lineTo(26, 0); ctx.lineTo(6, -7); ctx.closePath(); ctx.fill();
+  });
+  skel.addSlot('wingL_skin', 'wingL_main', (ctx) => {
+    ctx.fillStyle = '#273c75';
+    ctx.strokeStyle = '#00ffcc';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(0, -6); ctx.lineTo(32, -4); ctx.lineTo(28, 10); ctx.lineTo(0, 8); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+  });
+  skel.addSlot('wingR_skin', 'wingR_main', (ctx) => {
+    ctx.fillStyle = '#273c75';
+    ctx.strokeStyle = '#00ffcc';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(0, 6); ctx.lineTo(32, 4); ctx.lineTo(28, -10); ctx.lineTo(0, -8); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+  });
+  skel.addSlot('torso_skin', 'torso', (ctx) => {
+    ctx.fillStyle = '#f5f6fa';
+    ctx.beginPath(); ctx.moveTo(-6, -12); ctx.lineTo(32, 0); ctx.lineTo(-6, 12); ctx.lineTo(2, 0); ctx.closePath(); ctx.fill();
+  });
+  skel.addSlot('cockpit_skin', 'cockpit', (ctx) => {
+    ctx.fillStyle = '#00ffcc';
+    ctx.beginPath(); ctx.ellipse(6, 0, 9, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+  });
+  skel.addSlot('podL_skin', 'podL', (ctx) => {
+    ctx.fillStyle = '#353b48'; ctx.strokeStyle = '#00ffcc'; ctx.lineWidth = 1.5;
+    ctx.fillRect(-4, -5, 24, 10); ctx.strokeRect(-4, -5, 24, 10);
+    ctx.fillStyle = '#00ffcc'; ctx.fillRect(14, -2, 8, 4);
+  });
+  skel.addSlot('podR_skin', 'podR', (ctx) => {
+    ctx.fillStyle = '#353b48'; ctx.strokeStyle = '#00ffcc'; ctx.lineWidth = 1.5;
+    ctx.fillRect(-4, -5, 24, 10); ctx.strokeRect(-4, -5, 24, 10);
+    ctx.fillStyle = '#00ffcc'; ctx.fillRect(14, -2, 8, 4);
+  });
+  skel.addSlot('turret_skin', 'turret', (ctx) => {
+    ctx.fillStyle = '#e84118';
+    ctx.fillRect(0, -3.5, 30, 7);
+    ctx.fillStyle = '#fbc531';
+    ctx.fillRect(22, -2, 10, 4);
+  });
+
+  const animState = new AnimationState(skel);
+
+  // Track 0: 기본 호버링 및 날개 유체 호흡 애니메이션
+  const idleAnim = (s, norm, t, alpha) => {
+    const b = s.boneMap;
+    b.torso.y += Math.sin(t * 5) * 3 * alpha;
+    b.wingL_main.rotation += Math.sin(t * 4) * 10 * alpha;
+    b.wingL_tip.rotation += Math.sin(t * 4 - 0.8) * 16 * alpha; // 관절 지연(Follow-through)
+    b.wingR_main.rotation -= Math.sin(t * 4) * 10 * alpha;
+    b.wingR_tip.rotation -= Math.sin(t * 4 - 0.8) * 16 * alpha;
+    b.podL.y += Math.cos(t * 4.5) * 5 * alpha;
+    b.podR.y += Math.sin(t * 4.5) * 5 * alpha;
+  };
+
+  // Track 1: 사격 반동 애니메이션 (터렛 수축 및 날개 뒤로 젖혀짐 블렌딩)
+  const fireRecoilAnim = (s, norm, t, alpha) => {
+    const kick = Math.sin(norm * Math.PI);
+    const b = s.boneMap;
+    b.turret.x -= kick * 9 * alpha;
+    b.podL.x -= kick * 5 * alpha;
+    b.podR.x -= kick * 5 * alpha;
+    b.wingL_main.rotation += kick * 12 * alpha;
+    b.wingR_main.rotation -= kick * 12 * alpha;
+  };
+
+  animState.setAnimation(0, idleAnim, true, 1.5, 0);
+
+  return {
+    skel,
+    animState,
+    triggerFireAnim() {
+      animState.setAnimation(1, fireRecoilAnim, false, 0.14, 0.03);
+    }
+  };
+}
+
+// 2. 다관절 탄막 크라켄/드래곤프라이 보스형 적군 리그
+function createSkeletalEnemyRig(x, y, isHeavy) {
+  const skel = new Skeleton(x, y);
+  const scale = isHeavy ? 1.25 : 0.85;
+
+  skel.addBone('core', 'root', 24 * scale, 0, 0, 90);
+  // 좌우 2단 관절 촉수/날개 블레이드
+  skel.addBone('armL1', 'core', 28 * scale, 4, 10, 55);
+  skel.addBone('armL2', 'armL1', 26 * scale, 28 * scale, 0, 35);
+  skel.addBone('armR1', 'core', 28 * scale, 4, -10, -55);
+  skel.addBone('armR2', 'armR1', 26 * scale, 28 * scale, 0, -35);
+
+  if (isHeavy) {
+    // 중형기는 3연장 포탑 본 추가
+    skel.addBone('cannonC', 'core', 24 * scale, 18 * scale, 0, 0);
+    skel.addBone('cannonL', 'armL1', 20 * scale, 16 * scale, 4, -20);
+    skel.addBone('cannonR', 'armR1', 20 * scale, 16 * scale, -4, 20);
+  }
+
+  const mainColor = isHeavy ? '#ff4757' : '#ffa502';
+  const subColor = isHeavy ? '#ff6b81' : '#eccc68';
+
+  skel.addSlot('armL2_skin', 'armL2', (ctx) => {
+    ctx.fillStyle = subColor;
+    ctx.beginPath(); ctx.moveTo(0, -4 * scale); ctx.lineTo(28 * scale, 0); ctx.lineTo(0, 4 * scale); ctx.closePath(); ctx.fill();
+  });
+  skel.addSlot('armR2_skin', 'armR2', (ctx) => {
+    ctx.fillStyle = subColor;
+    ctx.beginPath(); ctx.moveTo(0, -4 * scale); ctx.lineTo(28 * scale, 0); ctx.lineTo(0, 4 * scale); ctx.closePath(); ctx.fill();
+  });
+  skel.addSlot('armL1_skin', 'armL1', (ctx) => {
+    ctx.fillStyle = mainColor;
+    ctx.fillRect(0, -5 * scale, 28 * scale, 10 * scale);
+  });
+  skel.addSlot('armR1_skin', 'armR1', (ctx) => {
+    ctx.fillStyle = mainColor;
+    ctx.fillRect(0, -5 * scale, 28 * scale, 10 * scale);
+  });
+  skel.addSlot('core_skin', 'core', (ctx) => {
+    ctx.fillStyle = '#2f3542';
+    ctx.strokeStyle = mainColor;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(-12 * scale, -16 * scale);
+    ctx.lineTo(26 * scale, 0);
+    ctx.lineTo(-12 * scale, 16 * scale);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // 중앙 발광 코어 눈
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(6 * scale, 0, 5 * scale, 0, Math.PI * 2); ctx.fill();
+  });
+
+  if (isHeavy) {
+    ['cannonC', 'cannonL', 'cannonR'].forEach(cName => {
+      skel.addSlot(cName + '_skin', cName, (ctx) => {
+        ctx.fillStyle = '#ffec27';
+        ctx.fillRect(0, -3, 22, 6);
+      });
+    });
+  }
+
+  const animState = new AnimationState(skel);
+  const phaseOffset = Math.random() * Math.PI * 2;
+
+  // Track 0: 웨이브 관절 비행 모션 (부모 관절 -> 자식 관절 위상차 전달)
+  const flyAnim = (s, norm, t, alpha) => {
+    const b = s.boneMap;
+    const speed = isHeavy ? 3.5 : 6.0;
+    const wave1 = Math.sin(t * speed + phaseOffset);
+    const wave2 = Math.sin(t * speed + phaseOffset - 0.9); // 관절 지연
+
+    b.armL1.rotation += wave1 * 22 * alpha;
+    b.armL2.rotation += wave2 * 30 * alpha;
+    b.armR1.rotation -= wave1 * 22 * alpha;
+    b.armR2.rotation -= wave2 * 30 * alpha;
+    b.core.scaleX += Math.sin(t * 4) * 0.06 * alpha;
+    b.core.scaleY -= Math.sin(t * 4) * 0.06 * alpha;
+  };
+
+  // Track 1: 피격 시 뼈대 수축 경직(Hit Flinch) 블렌딩
+  const hitAnim = (s, norm, t, alpha) => {
+    const flinch = Math.sin(norm * Math.PI);
+    const b = s.boneMap;
+    b.core.scaleX -= flinch * 0.25 * alpha;
+    b.core.scaleY += flinch * 0.3 * alpha;
+    b.armL1.rotation -= flinch * 25 * alpha;
+    b.armR1.rotation += flinch * 25 * alpha;
+  };
+
+  // Track 2: 탄막 발사 직전 관절 개방(Telegraphing) 애니메이션
+  const attackAnim = (s, norm, t, alpha) => {
+    const open = Math.sin(norm * Math.PI);
+    const b = s.boneMap;
+    b.armL1.rotation += open * 35 * alpha;
+    b.armR1.rotation -= open * 35 * alpha;
+    if (isHeavy) {
+      b.cannonL.rotation += open * 15 * alpha;
+      b.cannonR.rotation -= open * 15 * alpha;
+    }
+  };
+
+  animState.setAnimation(0, flyAnim, true, 1.0, 0);
+
+  return {
+    skel,
+    animState,
+    triggerHit() { animState.setAnimation(1, hitAnim, false, 0.18, 0.02); },
+    triggerAttack() { animState.setAnimation(2, attackAnim, false, 0.35, 0.08); }
+  };
+}
+
+// ============================================================================
+// 게임 루프 및 탄막 디펜스 로직
+// ============================================================================
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+let gameState = 'MENU';
+let score = 0;
+let coreHp = 100;
+let wave = 1;
+let lastTime = 0;
+let elapsed = 0;
+
+const keys = {};
+const mouse = { x: 480, y: 200, down: false };
+
+window.addEventListener('keydown', e => {
+  keys[e.code] = true;
+  if (e.code === 'KeyB') toggleBones();
+});
+window.addEventListener('keyup', e => keys[e.code] = false);
+canvas.addEventListener('mousemove', e => {
+  const rect = canvas.getBoundingClientRect();
+  mouse.x = (e.clientX - rect.left) * (canvas.width / rect.width);
+  mouse.y = (e.clientY - rect.top) * (canvas.height / rect.height);
+});
+canvas.addEventListener('mousedown', () => mouse.down = true);
+window.addEventListener('mouseup', () => mouse.down = false);
+
+let player = null;
+let bullets = [];
+let enemyBullets = [];
+let enemies = [];
+let particles = [];
+let spawnTimer = 0;
+let waveTimer = 0;
+
+function startGame() {
+  score = 0;
+  coreHp = 100;
+  wave = 1;
+  elapsed = 0;
+  spawnTimer = 0;
+  waveTimer = 0;
+  bullets = [];
+  enemyBullets = [];
+  enemies = [];
+  particles = [];
+
+  const rig = createPlayerRig(480, 510, () => ({ x: mouse.x, y: mouse.y }));
+  player = {
+    x: 480,
+    y: 510,
+    speed: 310,
+    fireTimer: 0,
+    invuln: 0,
+    rig
+  };
+
+  updateHUD();
+  document.getElementById('overlay').style.display = 'none';
+  gameState = 'PLAYING';
+}
+
+function gameOver() {
+  gameState = 'GAMEOVER';
+  document.getElementById('overlay-title').innerText = 'DEFENSE BREACHED';
+  document.getElementById('overlay-desc').innerHTML = `도달 웨이브: <b>WAVE ${wave}</b> &nbsp;|&nbsp; 최종 점수: <b>${score}점</b><br>스파인 본 관절 소켓 기반 탄막 디펜스에 다시 도전하세요.`;
+  document.getElementById('start-btn').innerText = 'RESTART ENGINE';
+  document.getElementById('overlay').style.display = 'flex';
+}
+
+function updateHUD() {
+  document.getElementById('hp-val').innerText = Math.max(0, Math.round(coreHp));
+  document.getElementById('wave-val').innerText = wave;
+  document.getElementById('score-val').innerText = score;
+}
+
+function spawnParticles(x, y, color, count = 8) {
+  for (let i = 0; i < count; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const spd = 60 + Math.random() * 180;
+    particles.push({
+      x, y,
+      vx: Math.cos(a) * spd,
+      vy: Math.sin(a) * spd,
+      life: 0.35 + Math.random() * 0.25,
+      maxLife: 0.6,
+      color,
+      size: 2 + Math.random() * 3
+    });
+  }
+}
+
+function spawnEnemy() {
+  const isHeavy = Math.random() < Math.min(0.45, 0.15 + wave * 0.05);
+  const x = 80 + Math.random() * 800;
+  const y = -40;
+  const rig = createSkeletalEnemyRig(x, y, isHeavy);
+
+  enemies.push({
+    x, y,
+    vx: (Math.random() - 0.5) * 70,
+    vy: isHeavy ? 42 + wave * 3 : 78 + wave * 5,
+    hp: isHeavy ? 10 + wave * 3 : 3 + Math.floor(wave * 0.8),
+    isHeavy,
+    fireTimer: 0.8 + Math.random() * 1.2,
+    rig
+  });
+}
+
+// 본 소켓(Muzzle Tip) 월드 좌표에서 직접 탄막 발사!
+function fireFromEnemyBoneSockets(enemy) {
+  enemy.rig.triggerAttack();
+  const bMap = enemy.rig.skel.boneMap;
+
+  if (!enemy.isHeavy) {
+    // 소형기: 좌/우 2단 관절 날개 끝점(armL2, armR2)에서 조준탄 발사
+    ['armL2', 'armR2'].forEach(bName => {
+      const tip = bMap[bName].getTipWorldPosition();
+      const angle = Math.atan2(player.y - tip.y, player.x - tip.x);
+      enemyBullets.push({
+        x: tip.x, y: tip.y,
+        vx: Math.cos(angle) * 210,
+        vy: Math.sin(angle) * 210,
+        color: '#ffa502'
+      });
+    });
+  } else {
+    // 중형기: 3개 포신 본 끝점(cannonC, cannonL, cannonR)에서 본의 실제 회전 방향으로 부채꼴 발사
+    ['cannonC', 'cannonL', 'cannonR'].forEach(bName => {
+      const bone = bMap[bName];
+      const tip = bone.getTipWorldPosition();
+      const baseAngle = bone.worldRotation * Math.PI / 180;
+      for (let i = -1; i <= 1; i++) {
+        const a = baseAngle + i * 0.22;
+        enemyBullets.push({
+          x: tip.x, y: tip.y,
+          vx: Math.cos(a) * 185,
+          vy: Math.sin(a) * 185,
+          color: '#ff4757'
+        });
+      }
+    });
+  }
+}
+
+function update(dt) {
+  if (gameState !== 'PLAYING') return;
+  elapsed += dt;
+  waveTimer += dt;
+  if (waveTimer >= 16) {
+    wave++;
+    waveTimer = 0;
+    updateHUD();
+  }
+
+  // 플레이어 이동
+  let dx = 0, dy = 0;
+  if (keys['ArrowLeft'] || keys['KeyA']) dx -= 1;
+  if (keys['ArrowRight'] || keys['KeyD']) dx += 1;
+  if (keys['ArrowUp'] || keys['KeyW']) dy -= 1;
+  if (keys['ArrowDown'] || keys['KeyS']) dy += 1;
+  if (dx !== 0 || dy !== 0) {
+    const len = Math.hypot(dx, dy);
+    player.x += (dx / len) * player.speed * dt;
+    player.y += (dy / len) * player.speed * dt;
+  }
+  player.x = Math.max(50, Math.min(910, player.x));
+  player.y = Math.max(120, Math.min(545, player.y));
+
+  if (player.invuln > 0) player.invuln -= dt;
+
+  // 스파인 리그 루트 위치 동기화 + 애니메이션 트랙 업데이트 + IK 행렬 계산
+  player.rig.skel.root.setupX = player.x;
+  player.rig.skel.root.setupY = player.y;
+  player.rig.animState.update(dt);
+  player.rig.skel.updateWorldTransform();
+
+  // 플레이어 사격: IK로 조준된 turret, podL, podR 본 끝점에서 실제 탄환 생성
+  player.fireTimer -= dt;
+  if (mouse.down && player.fireTimer <= 0) {
+    player.fireTimer = 0.11;
+    player.rig.triggerFireAnim();
+
+    const sockets = ['turret', 'podL', 'podR'];
+    sockets.forEach((bName, idx) => {
+      const bone = player.rig.skel.boneMap[bName];
+      const tip = bone.getTipWorldPosition();
+      const rad = bone.worldRotation * Math.PI / 180;
+      const spd = idx === 0 ? 780 : 680;
+      bullets.push({
+        x: tip.x,
+        y: tip.y,
+        vx: Math.cos(rad) * spd,
+        vy: Math.sin(rad) * spd,
+        main: idx === 0
+      });
+    });
+  }
+
+  // 플레이어 탄환 업데이트
+  for (let i = bullets.length - 1; i >= 0; i--) {
+    const b = bullets[i];
+    b.x += b.vx * dt;
+    b.y += b.vy * dt;
+    if (b.x < -30 || b.x > 990 || b.y < -30 || b.y > 650) {
+      bullets.splice(i, 1);
+    }
+  }
+
+  // 적 스폰 및 스파인 업데이트
+  spawnTimer -= dt;
+  if (spawnTimer <= 0) {
+    spawnEnemy();
+    spawnTimer = Math.max(0.55, 1.5 - wave * 0.1);
+  }
+
+  for (let i = enemies.length - 1; i >= 0; i--) {
+    const e = enemies[i];
+    e.x += e.vx * dt;
+    e.y += e.vy * dt;
+    if (e.x < 60 || e.x > 900) e.vx *= -1;
+
+    // 적 스파인 본 행렬 갱신
+    e.rig.skel.root.setupX = e.x;
+    e.rig.skel.root.setupY = e.y;
+    e.rig.animState.update(dt);
+    e.rig.skel.updateWorldTransform();
+
+    e.fireTimer -= dt;
+    if (e.fireTimer <= 0 && e.y < 470) {
+      fireFromEnemyBoneSockets(e);
+      e.fireTimer = e.isHeavy ? 2.1 : 1.6;
+    }
+
+    // 탄환 충돌 판정
+    const hitRadius = e.isHeavy ? 32 : 22;
+    for (let j = bullets.length - 1; j >= 0; j--) {
+      const b = bullets[j];
+      if (Math.hypot(e.x - b.x, e.y - b.y) < hitRadius) {
+        e.hp -= b.main ? 1.5 : 0.8;
+        e.rig.triggerHit(); // 피격 시 뼈대 수축 애니메이션 트랙 블렌딩!
+        spawnParticles(b.x, b.y, '#00ffcc', 3);
+        bullets.splice(j, 1);
+        if (e.hp <= 0) break;
+      }
+    }
+
+    if (e.hp <= 0) {
+      score += e.isHeavy ? 350 : 120;
+      spawnParticles(e.x, e.y, e.isHeavy ? '#ff4757' : '#ffa502', 16);
+      enemies.splice(i, 1);
+      updateHUD();
+      continue;
+    }
+
+    // 하단 코어 방어선 돌파
+    if (e.y >= 565) {
+      coreHp -= e.isHeavy ? 20 : 10;
+      spawnParticles(e.x, 565, '#ff4757', 14);
+      enemies.splice(i, 1);
+      updateHUD();
+      if (coreHp <= 0) { gameOver(); return; }
+    }
+  }
+
+  // 적 탄막 업데이트
+  for (let i = enemyBullets.length - 1; i >= 0; i--) {
+    const eb = enemyBullets[i];
+    eb.x += eb.vx * dt;
+    eb.y += eb.vy * dt;
+
+    // 플레이어 코어 히트박스 피격 (정밀 판정 7px)
+    if (player.invuln <= 0 && Math.hypot(player.x - eb.x, player.y - eb.y) < 7) {
+      coreHp -= 10;
+      player.invuln = 1.0;
+      spawnParticles(player.x, player.y, '#ff4757', 14);
+      enemyBullets.splice(i, 1);
+      updateHUD();
+      if (coreHp <= 0) { gameOver(); return; }
+      continue;
+    }
+
+    if (eb.y >= 570) {
+      coreHp -= 2.5;
+      spawnParticles(eb.x, 570, eb.color, 5);
+      enemyBullets.splice(i, 1);
+      updateHUD();
+      if (coreHp <= 0) { gameOver(); return; }
+      continue;
+    }
+
+    if (eb.x < -30 || eb.x > 990 || eb.y < -30) {
+      enemyBullets.splice(i, 1);
+    }
+  }
+
+  // 파티클 업데이트
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.life -= dt;
+    if (p.life <= 0) particles.splice(i, 1);
+  }
+}
+
+function render() {
+  ctx.fillStyle = '#0f131f';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // 배경 전술 그리드
+  ctx.strokeStyle = 'rgba(0, 255, 204, 0.05)';
+  ctx.lineWidth = 1;
+  const gridOffset = (elapsed * 35) % 40;
+  for (let x = 0; x < 960; x += 40) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 620); ctx.stroke();
+  }
+  for (let y = gridOffset - 40; y < 620; y += 40) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(960, y); ctx.stroke();
+  }
+
+  // 하단 에너지 방어선
+  ctx.strokeStyle = '#00ffcc';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(0, 570); ctx.lineTo(960, 570); ctx.stroke();
+  ctx.fillStyle = 'rgba(0, 255, 204, 0.08)';
+  ctx.fillRect(0, 570, 960, 50);
+
+  // IK 타겟 조준선 시각화
+  if (gameState === 'PLAYING' && showBones) {
+    ctx.save();
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = 'rgba(255, 236, 39, 0.35)';
+    ctx.beginPath();
+    ctx.moveTo(player.x, player.y);
+    ctx.lineTo(mouse.x, mouse.y);
+    ctx.stroke();
+
+    // IK 타겟 십자선
+    ctx.setLineDash([]);
+    ctx.strokeStyle = '#ffec27';
+    ctx.beginPath();
+    ctx.arc(mouse.x, mouse.y, 8, 0, Math.PI * 2);
+    ctx.moveTo(mouse.x - 13, mouse.y); ctx.lineTo(mouse.x + 13, mouse.y);
+    ctx.moveTo(mouse.x, mouse.y - 13); ctx.lineTo(mouse.x, mouse.y + 13);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // 플레이어 스파인 스켈레톤 & 본 렌더링
+  if (gameState === 'PLAYING') {
+    if (player.invuln <= 0 || Math.floor(elapsed * 16) % 2 === 0) {
+      player.rig.skel.draw(ctx, showBones);
+    }
+    // 탄막 슈팅용 코어 피격 판정점 표시
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(player.x, player.y, 3.5, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // 플레이어 탄환 렌더링
+  bullets.forEach(b => {
+    ctx.save();
+    ctx.translate(b.x, b.y);
+    ctx.rotate(Math.atan2(b.vy, b.vx));
+    ctx.fillStyle = b.main ? '#00ffcc' : '#70a1ff';
+    ctx.fillRect(-10, b.main ? -2.5 : -1.5, 20, b.main ? 5 : 3);
+    ctx.restore();
+  });
+
+  // 적군 스파인 스켈레톤 & 관절 본 렌더링
+  enemies.forEach(e => {
+    e.rig.skel.draw(ctx, showBones);
+  });
+
+  // 적 탄막 렌더링
+  enemyBullets.forEach(eb => {
+    ctx.fillStyle = eb.color;
+    ctx.beginPath(); ctx.arc(eb.x, eb.y, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(eb.x, eb.y, 2.2, 0, Math.PI * 2); ctx.fill();
+  });
+
+  // 파티클 렌더링
+  particles.forEach(p => {
+    ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+    ctx.fillStyle = p.color;
+    ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+  });
+  ctx.globalAlpha = 1.0;
+}
+
+function loop(timestamp) {
+  if (!lastTime) lastTime = timestamp;
+  const dt = Math.min(0.05, (timestamp - lastTime) / 1000);
+  lastTime = timestamp;
+
+  update(dt);
+  render();
+  requestAnimationFrame(loop);
+}
+
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

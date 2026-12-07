@@ -1,0 +1,299 @@
+<svg class="dark " xmlns="http://www.w3.org/2000/svg" viewBox="0 0 629.5 424" width="629.5" height="424" id="m27df59__root" data-diagram-type="ascii">
+  <style data-mercat-style="universal">.mercat text{font-family:'Google Sans',Roboto,Arial,sans-serif;fill:var(--m-text);dominant-baseline:central}.mercat .m-node .m-shape{fill:var(--m-node-fill);stroke:var(--m-node-stroke);stroke-width:1.5px}.mercat .m-edge .m-path{fill:none;stroke:var(--m-line);stroke-width:1.5px}.mercat .m-note .m-shape{fill:var(--m-note-fill);stroke:var(--m-note-stroke);stroke-width:1px}.mercat .m-note .m-label{fill:var(--m-note-text)}.mercat .t-label{font-size:13px;font-weight:500}</style>
+  <style data-mercat-style="theme-light">#m27df59__root{--m-bg:#ffffff;--m-text:#1f1f1f;--m-line:#545454;--m-node-fill:#f8f9fa;--m-node-stroke:#747775;--m-note-fill:#fef9e7;--m-note-stroke:#f39c12;--m-note-text:#1f1f1f}</style>
+  <style data-mercat-style="theme-dark">#m27df59__root.dark{--m-bg:#1f1f1f;--m-text:#e3e3e3;--m-line:#bfbfbf;--m-node-fill:#2d2e30;--m-node-stroke:#8e918f;--m-note-fill:#69550d;--m-note-stroke:#f39c12;--m-note-text:#e3e3e3}</style>
+  <style data-mercat-style="type">#m27df59__root .rect-pill,#m27df59__root .stadium-pill{fill:var(--m-bg);stroke:var(--m-node-stroke);stroke-width:1.5px}#m27df59__root .label-text{fill:var(--m-text);font-size:13px;font-weight:500;white-space:pre}#m27df59__root .arrow-line,#m27df59__root .bus-line{fill:none;stroke:var(--m-line);stroke-width:1.5px;stroke-linecap:round;stroke-linejoin:round}#m27df59__root .annotation-text{fill:var(--m-text);font-size:12px;font-weight:500;white-space:pre}</style>
+  <style data-mercat-style="diagram">#m27df59__root text{font-family:Google Sans Mono, Roboto Mono, monospace}</style>
+  <g class="mercat mercat-ascii">
+    <defs>
+      <marker id="m27df59__mk-arrow" refX="9.45" refY="3.4" markerWidth="10.8" markerHeight="6.8" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+        <path d="M 0 0 L 10.8 3.4 L 0 6.8 Z" class="m-marker" fill="var(--m-line)" stroke="none"/>
+      </marker>
+    </defs>
+    <g class="m-node shape inner" id="m27df59__node__n0" data-role="step">
+      <rect x="15" y="15" width="421" height="20" rx="3" ry="3" class="m-shape rect-pill"/>
+      <text x="225.5" y="25" class="m-label t-label label-text" text-anchor="middle">Any State (모든 상태에서 조건 충족 시 즉시 전환 )</text>
+    </g>
+    <g class="m-node shape inner" id="m27df59__node__n1" data-role="step">
+      <rect x="54.35" y="37" width="95.8" height="20" rx="10" ry="10" class="m-shape stadium-pill"/>
+      <text x="102.25" y="47" class="m-label t-label label-text" text-anchor="middle">공중 체공</text>
+    </g>
+    <g class="m-node shape inner" id="m27df59__node__n2" data-role="step">
+      <rect x="193.5" y="37" width="47" height="20" rx="3" ry="3" class="m-shape rect-pill"/>
+      <text x="217" y="47" class="m-label t-label label-text" text-anchor="middle">낙하</text>
+    </g>
+    <g class="m-node shape inner" id="m27df59__node__n3" data-role="step">
+      <rect x="262.5" y="37" width="62" height="20" rx="10" ry="10" class="m-shape stadium-pill"/>
+      <text x="293.5" y="47" class="m-label t-label label-text" text-anchor="middle">착지</text>
+    </g>
+    <g class="m-node shape inner" id="m27df59__node__n4" data-role="step">
+      <rect x="355" y="37" width="64" height="20" rx="3" ry="3" class="m-shape rect-pill"/>
+      <text x="387" y="47" class="m-label t-label label-text" text-anchor="middle">숨쉬기</text>
+    </g>
+    <g class="m-node shape inner" id="m27df59__node__n5" data-role="step">
+      <rect x="456.4" y="37" width="116.2" height="20" rx="3" ry="3" class="m-shape rect-pill"/>
+      <text x="514.5" y="47" class="m-label t-label label-text" text-anchor="middle">구르기 (낙법 )</text>
+    </g>
+    <g class="m-node shape inner" id="m27df59__node__n6" data-role="step">
+      <rect x="56.35" y="59" width="108.8" height="20" rx="10" ry="10" class="m-shape stadium-pill"/>
+      <text x="110.75" y="69" class="m-label t-label label-text" text-anchor="middle">데미지 판정</text>
+    </g>
+    <g class="m-node shape inner" id="m27df59__node__n7" data-role="step">
+      <rect x="202" y="59" width="106.5" height="20" rx="3" ry="3" class="m-shape rect-pill"/>
+      <text x="255.25" y="69" class="m-label t-label label-text" text-anchor="middle">맞기 / 피격</text>
+    </g>
+    <g class="m-node shape inner" id="m27df59__node__n8" data-role="step">
+      <rect x="330.5" y="59" width="62" height="20" rx="10" ry="10" class="m-shape stadium-pill"/>
+      <text x="361.5" y="69" class="m-label t-label label-text" text-anchor="middle">회복</text>
+    </g>
+    <g class="m-node shape inner" id="m27df59__node__n9" data-role="step">
+      <rect x="423" y="59" width="81" height="20" rx="3" ry="3" class="m-shape rect-pill"/>
+      <text x="463.5" y="69" class="m-label t-label label-text" text-anchor="middle">자세잡기</text>
+    </g>
+    <g class="m-node shape inner" id="m27df59__node__n10" data-role="step">
+      <rect x="15" y="103" width="115" height="20" rx="3" ry="3" class="m-shape rect-pill"/>
+      <text x="72.5" y="113" class="m-label t-label label-text" text-anchor="middle">기본 이동 축</text>
+    </g>
+    <g class="m-node shape inner" id="m27df59__node__n11" data-role="step">
+      <rect x="23.5" y="125" width="64" height="20" rx="3" ry="3" class="m-shape rect-pill"/>
+      <text x="55.5" y="135" class="m-label t-label label-text" text-anchor="middle">숨쉬기</text>
+    </g>
+    <g class="m-node shape inner" id="m27df59__node__n12" data-role="step">
+      <rect x="176.5" y="125" width="47" height="20" rx="3" ry="3" class="m-shape rect-pill"/>
+      <text x="200" y="135" class="m-label t-label label-text" text-anchor="middle">걷기</text>
+    </g>
+    <g class="m-node shape inner" id="m27df59__node__n13" data-role="step">
+      <rect x="32" y="213" width="47" height="20" rx="3" ry="3" class="m-shape rect-pill"/>
+      <text x="55.5" y="223" class="m-label t-label label-text" text-anchor="middle">앉기</text>
+    </g>
+    <g class="m-node shape inner" id="m27df59__node__n14" data-role="step">
+      <rect x="168" y="213" width="81" height="20" rx="3" ry="3" class="m-shape rect-pill"/>
+      <text x="208.5" y="223" class="m-label t-label label-text" text-anchor="middle">기어가기</text>
+    </g>
+    <g class="m-node shape inner" id="m27df59__node__n15" data-role="step">
+      <rect x="91.5" y="257" width="47" height="20" rx="3" ry="3" class="m-shape rect-pill"/>
+      <text x="115" y="267" class="m-label t-label label-text" text-anchor="middle">숨기</text>
+    </g>
+    <g class="m-node shape inner" id="m27df59__node__n16" data-role="step">
+      <rect x="15" y="301" width="140.5" height="20" rx="3" ry="3" class="m-shape rect-pill"/>
+      <text x="85.25" y="311" class="m-label t-label label-text" text-anchor="middle">전투 및 회피 축</text>
+    </g>
+    <g class="m-node shape inner" id="m27df59__node__n17" data-role="step">
+      <rect x="23.5" y="323" width="89.5" height="20" rx="3" ry="3" class="m-shape rect-pill"/>
+      <text x="68.25" y="333" class="m-label t-label label-text" text-anchor="middle">기본 상태</text>
+    </g>
+    <g class="m-node shape inner" id="m27df59__node__n18" data-role="step">
+      <rect x="168" y="323" width="81" height="20" rx="3" ry="3" class="m-shape rect-pill"/>
+      <text x="208.5" y="333" class="m-label t-label label-text" text-anchor="middle">자세잡기</text>
+    </g>
+    <g class="m-node shape inner" id="m27df59__node__n19" data-role="step">
+      <rect x="295.5" y="323" width="81" height="20" rx="3" ry="3" class="m-shape rect-pill"/>
+      <text x="336" y="333" class="m-label t-label label-text" text-anchor="middle">공격하기</text>
+    </g>
+    <g class="m-node shape inner" id="m27df59__node__n20" data-role="step">
+      <rect x="398.95" y="323" width="103.6" height="20" rx="10" ry="10" class="m-shape stadium-pill"/>
+      <text x="450.75" y="333" class="m-label t-label label-text" text-anchor="middle">콤보 /종료</text>
+    </g>
+    <g class="m-node shape inner" id="m27df59__node__n21" data-role="step">
+      <rect x="533.5" y="323" width="81" height="20" rx="3" ry="3" class="m-shape rect-pill"/>
+      <text x="574" y="333" class="m-label t-label label-text" text-anchor="middle">자세잡기</text>
+    </g>
+    <g class="m-node shape inner" id="m27df59__node__n22" data-role="step">
+      <rect x="108.5" y="367" width="47" height="20" rx="3" ry="3" class="m-shape rect-pill"/>
+      <text x="132" y="377" class="m-label t-label label-text" text-anchor="middle">대쉬</text>
+    </g>
+    <g class="m-node shape inner" id="m27df59__node__n23" data-role="step">
+      <rect x="220" y="367" width="62" height="20" rx="10" ry="10" class="m-shape stadium-pill"/>
+      <text x="251" y="377" class="m-label t-label label-text" text-anchor="middle">종료</text>
+    </g>
+    <g class="m-node shape inner" id="m27df59__node__n24" data-role="step">
+      <rect x="312.5" y="367" width="47" height="20" rx="3" ry="3" class="m-shape rect-pill"/>
+      <text x="336" y="377" class="m-label t-label label-text" text-anchor="middle">걷기</text>
+    </g>
+    <g class="m-node shape inner" id="m27df59__node__n25" data-role="step">
+      <rect x="397.5" y="367" width="81" height="20" rx="3" ry="3" class="m-shape rect-pill"/>
+      <text x="438" y="377" class="m-label t-label label-text" text-anchor="middle">자세잡기</text>
+    </g>
+    <g class="m-node shape inner" id="m27df59__node__n26" data-role="step">
+      <rect x="108.5" y="389" width="64" height="20" rx="3" ry="3" class="m-shape rect-pill"/>
+      <text x="140.5" y="399" class="m-label t-label label-text" text-anchor="middle">구르기</text>
+    </g>
+    <g class="m-node shape inner" id="m27df59__node__n27" data-role="step">
+      <rect x="220" y="389" width="62" height="20" rx="10" ry="10" class="m-shape stadium-pill"/>
+      <text x="251" y="399" class="m-label t-label label-text" text-anchor="middle">종료</text>
+    </g>
+    <g class="m-node shape inner" id="m27df59__node__n28" data-role="step">
+      <rect x="312.5" y="389" width="64" height="20" rx="3" ry="3" class="m-shape rect-pill"/>
+      <text x="344.5" y="399" class="m-label t-label label-text" text-anchor="middle">숨쉬기</text>
+    </g>
+    <g class="m-node shape inner" id="m27df59__node__n29" data-role="step">
+      <rect x="414.5" y="389" width="47" height="20" rx="3" ry="3" class="m-shape rect-pill"/>
+      <text x="438" y="399" class="m-label t-label label-text" text-anchor="middle">앉기</text>
+    </g>
+    <g class="m-edge" id="m27df59__edge__n0__n1__0" data-role="connector">
+      <line x1="25.75" y1="47" x2="54.35" y2="47" class="m-path bus-line"/>
+    </g>
+    <g class="m-edge" id="m27df59__edge__n1__n2__0" data-role="connector">
+      <line x1="150.15" y1="47" x2="192.15" y2="47" class="m-path arrow-line" marker-end="url(#m27df59__mk-arrow)"/>
+    </g>
+    <g class="m-edge" id="m27df59__edge__n2__n3__0" data-role="connector">
+      <line x1="240.5" y1="47" x2="262.5" y2="47" class="m-path bus-line"/>
+    </g>
+    <g class="m-edge" id="m27df59__edge__n3__n4__0" data-role="connector">
+      <line x1="324.5" y1="47" x2="353.65" y2="47" class="m-path arrow-line" marker-end="url(#m27df59__mk-arrow)"/>
+    </g>
+    <g class="m-edge" id="m27df59__edge__pt__n6__0" data-role="connector">
+      <line x1="25.75" y1="69" x2="56.35" y2="69" class="m-path bus-line"/>
+    </g>
+    <g class="m-edge" id="m27df59__edge__n6__n7__0" data-role="connector">
+      <line x1="165.15" y1="69" x2="200.65" y2="69" class="m-path arrow-line" marker-end="url(#m27df59__mk-arrow)"/>
+    </g>
+    <g class="m-edge" id="m27df59__edge__n7__n8__0" data-role="connector">
+      <line x1="308.5" y1="69" x2="330.5" y2="69" class="m-path bus-line"/>
+    </g>
+    <g class="m-edge" id="m27df59__edge__n8__n9__0" data-role="connector">
+      <line x1="392.5" y1="69" x2="421.65" y2="69" class="m-path arrow-line" marker-end="url(#m27df59__mk-arrow)"/>
+    </g>
+    <g class="m-edge" id="m27df59__edge__n11__n12__0" data-role="connector">
+      <line x1="91.5" y1="132.5" x2="172.5" y2="132.5" class="m-path arrow-line"/>
+    </g>
+    <g class="m-edge" id="m27df59__edge__n11__n12__1" data-role="connector">
+      <line x1="91.5" y1="137.5" x2="172.5" y2="137.5" class="m-path arrow-line"/>
+    </g>
+    <g class="m-edge" id="m27df59__edge__n10__n11__0" data-role="connector">
+      <line x1="95.5" y1="130" x2="87.5" y2="135" class="m-path arrow-line"/>
+    </g>
+    <g class="m-edge" id="m27df59__edge__n11__n10__0" data-role="connector">
+      <line x1="95.5" y1="140" x2="87.5" y2="135" class="m-path arrow-line"/>
+    </g>
+    <g class="m-edge" id="m27df59__edge__n12__pt__0" data-role="connector">
+      <line x1="168.5" y1="130" x2="176.5" y2="135" class="m-path arrow-line"/>
+    </g>
+    <g class="m-edge" id="m27df59__edge__n12__pt__1" data-role="connector">
+      <line x1="168.5" y1="140" x2="176.5" y2="135" class="m-path arrow-line"/>
+    </g>
+    <g class="m-edge" id="m27df59__edge__n13__n14__0" data-role="connector">
+      <line x1="83" y1="220.5" x2="164" y2="220.5" class="m-path arrow-line"/>
+    </g>
+    <g class="m-edge" id="m27df59__edge__n13__n14__1" data-role="connector">
+      <line x1="83" y1="225.5" x2="164" y2="225.5" class="m-path arrow-line"/>
+    </g>
+    <g class="m-edge" id="m27df59__edge__n13__pt__0" data-role="connector">
+      <line x1="87" y1="218" x2="79" y2="223" class="m-path arrow-line"/>
+    </g>
+    <g class="m-edge" id="m27df59__edge__n13__pt__1" data-role="connector">
+      <line x1="87" y1="228" x2="79" y2="223" class="m-path arrow-line"/>
+    </g>
+    <g class="m-edge" id="m27df59__edge__n14__pt__0" data-role="connector">
+      <line x1="160" y1="218" x2="168" y2="223" class="m-path arrow-line"/>
+    </g>
+    <g class="m-edge" id="m27df59__edge__n14__pt__1" data-role="connector">
+      <line x1="160" y1="228" x2="168" y2="223" class="m-path arrow-line"/>
+    </g>
+    <g class="m-edge" id="m27df59__edge__pt__n15__0" data-role="connector">
+      <line x1="51.25" y1="267" x2="90.15" y2="267" class="m-path arrow-line" marker-end="url(#m27df59__mk-arrow)"/>
+    </g>
+    <g class="m-edge" id="m27df59__edge__pt__n15__1" data-role="connector">
+      <line x1="195.75" y1="267" x2="139.85" y2="267" class="m-path arrow-line" marker-end="url(#m27df59__mk-arrow)"/>
+    </g>
+    <g class="m-edge" id="m27df59__edge__n17__n18__0" data-role="connector">
+      <line x1="117" y1="330.5" x2="164" y2="330.5" class="m-path arrow-line"/>
+    </g>
+    <g class="m-edge" id="m27df59__edge__n17__n18__1" data-role="connector">
+      <line x1="117" y1="335.5" x2="164" y2="335.5" class="m-path arrow-line"/>
+    </g>
+    <g class="m-edge" id="m27df59__edge__n16__n17__0" data-role="connector">
+      <line x1="121" y1="328" x2="113" y2="333" class="m-path arrow-line"/>
+    </g>
+    <g class="m-edge" id="m27df59__edge__n17__n16__0" data-role="connector">
+      <line x1="121" y1="338" x2="113" y2="333" class="m-path arrow-line"/>
+    </g>
+    <g class="m-edge" id="m27df59__edge__n18__pt__0" data-role="connector">
+      <line x1="160" y1="328" x2="168" y2="333" class="m-path arrow-line"/>
+    </g>
+    <g class="m-edge" id="m27df59__edge__n18__pt__1" data-role="connector">
+      <line x1="160" y1="338" x2="168" y2="333" class="m-path arrow-line"/>
+    </g>
+    <g class="m-edge" id="m27df59__edge__n18__n19__0" data-role="connector">
+      <line x1="249" y1="333" x2="294.15" y2="333" class="m-path arrow-line" marker-end="url(#m27df59__mk-arrow)"/>
+    </g>
+    <g class="m-edge" id="m27df59__edge__n19__n20__0" data-role="connector">
+      <line x1="376.5" y1="333" x2="398.95" y2="333" class="m-path bus-line"/>
+    </g>
+    <g class="m-edge" id="m27df59__edge__n20__n21__0" data-role="connector">
+      <line x1="502.55" y1="333" x2="532.15" y2="333" class="m-path arrow-line" marker-end="url(#m27df59__mk-arrow)"/>
+    </g>
+    <g class="m-edge" id="m27df59__edge__pt__n22__0" data-role="connector">
+      <line x1="68.25" y1="377" x2="107.15" y2="377" class="m-path arrow-line" marker-end="url(#m27df59__mk-arrow)"/>
+    </g>
+    <g class="m-edge" id="m27df59__edge__n22__n23__0" data-role="connector">
+      <line x1="155.5" y1="377" x2="220" y2="377" class="m-path bus-line"/>
+    </g>
+    <g class="m-edge" id="m27df59__edge__n23__n24__0" data-role="connector">
+      <line x1="282" y1="377" x2="311.15" y2="377" class="m-path arrow-line" marker-end="url(#m27df59__mk-arrow)"/>
+    </g>
+    <g class="m-edge" id="m27df59__edge__pt__n26__0" data-role="connector">
+      <line x1="68.25" y1="399" x2="107.15" y2="399" class="m-path arrow-line" marker-end="url(#m27df59__mk-arrow)"/>
+    </g>
+    <g class="m-edge" id="m27df59__edge__n26__n27__0" data-role="connector">
+      <line x1="172.5" y1="399" x2="220" y2="399" class="m-path bus-line"/>
+    </g>
+    <g class="m-edge" id="m27df59__edge__n27__n28__0" data-role="connector">
+      <line x1="282" y1="399" x2="311.15" y2="399" class="m-path arrow-line" marker-end="url(#m27df59__mk-arrow)"/>
+    </g>
+    <g class="m-edge" id="m27df59__edge__n0__pt__0" data-role="connector">
+      <line x1="25.75" y1="35" x2="25.75" y2="69" class="m-path bus-line"/>
+    </g>
+    <g class="m-edge" id="m27df59__edge__n11__n13__0" data-role="connector">
+      <line x1="55.5" y1="145" x2="55.5" y2="211.65" class="m-path arrow-line" marker-end="url(#m27df59__mk-arrow)"/>
+    </g>
+    <g class="m-edge" id="m27df59__edge__n13__pt__2" data-role="connector">
+      <line x1="51.25" y1="233" x2="51.25" y2="267" class="m-path bus-line"/>
+    </g>
+    <g class="m-edge" id="m27df59__edge__n17__pt__0" data-role="connector">
+      <line x1="68.25" y1="343" x2="68.25" y2="399" class="m-path bus-line"/>
+    </g>
+    <g class="m-edge" id="m27df59__edge__n13__n11__0" data-role="connector">
+      <line x1="76.75" y1="223" x2="76.75" y2="146.35" class="m-path arrow-line" marker-end="url(#m27df59__mk-arrow)"/>
+    </g>
+    <g class="m-edge" id="m27df59__edge__n12__n14__0" data-role="connector">
+      <line x1="195.75" y1="145" x2="195.75" y2="211.65" class="m-path arrow-line" marker-end="url(#m27df59__mk-arrow)"/>
+    </g>
+    <g class="m-edge" id="m27df59__edge__n14__pt__2" data-role="connector">
+      <line x1="195.75" y1="233" x2="195.75" y2="267" class="m-path bus-line"/>
+    </g>
+    <g class="m-edge" id="m27df59__edge__n18__pt__2" data-role="connector">
+      <line x1="204.25" y1="343" x2="204.25" y2="399" class="m-path bus-line"/>
+    </g>
+    <g class="m-edge" id="m27df59__edge__n14__n12__0" data-role="connector">
+      <line x1="208.5" y1="213" x2="208.5" y2="146.35" class="m-path arrow-line" marker-end="url(#m27df59__mk-arrow)"/>
+    </g>
+    <g class="m-node m-note" id="m27df59__note__a0" data-role="annotation">
+      <text x="429.5" y="47" class="m-label t-label annotation-text" text-anchor="start">or</text>
+    </g>
+    <g class="m-node m-note" id="m27df59__note__a1" data-role="annotation">
+      <text x="217" y="267" class="m-label t-label annotation-text" text-anchor="start">(특정</text>
+    </g>
+    <g class="m-node m-note" id="m27df59__note__a2" data-role="annotation">
+      <text x="268" y="267" class="m-label t-label annotation-text" text-anchor="start">지형 /엄폐물</text>
+    </g>
+    <g class="m-node m-note" id="m27df59__note__a3" data-role="annotation">
+      <text x="370" y="267" class="m-label t-label annotation-text" text-anchor="start">조건 )</text>
+    </g>
+    <g class="m-node m-note" id="m27df59__note__a4" data-role="annotation">
+      <text x="166" y="311" class="m-label t-label annotation-text" text-anchor="start">(숨쉬기 , 걷기 , 앉기</text>
+    </g>
+    <g class="m-node m-note" id="m27df59__note__a5" data-role="annotation">
+      <text x="336" y="311" class="m-label t-label annotation-text" text-anchor="start">등에서</text>
+    </g>
+    <g class="m-node m-note" id="m27df59__note__a6" data-role="annotation">
+      <text x="395.5" y="311" class="m-label t-label annotation-text" text-anchor="start">파생 )</text>
+    </g>
+    <g class="m-node m-note" id="m27df59__note__a7" data-role="annotation">
+      <text x="370" y="377" class="m-label t-label annotation-text" text-anchor="start">or</text>
+    </g>
+    <g class="m-node m-note" id="m27df59__note__a8" data-role="annotation">
+      <text x="387" y="399" class="m-label t-label annotation-text" text-anchor="start">or</text>
+    </g>
+  </g>
+</svg>

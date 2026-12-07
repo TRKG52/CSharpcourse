@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2D 타워 디펜스 - Sprite / Tween / Spine 애니메이션 비교 예제</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    background: #12161f;
+    color: #e8eef5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    padding: 16px;
+  }
+  header {
+    width: 100%;
+    max-width: 960px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    background: #1b2230;
+    padding: 14px 20px;
+    border-radius: 12px;
+    border: 1px solid #2c364a;
+    margin-bottom: 12px;
+  }
+  .title-box h1 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #ffffff;
+  }
+  .title-box p {
+    font-size: 12px;
+    color: #9aa7bd;
+    margin-top: 3px;
+  }
+  .anim-toggle-group {
+    display: flex;
+    background: #10141d;
+    padding: 4px;
+    border-radius: 10px;
+    border: 1px solid #2c364a;
+    gap: 4px;
+  }
+  .anim-btn {
+    border: none;
+    background: transparent;
+    color: #9aa7bd;
+    padding: 8px 14px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .anim-btn:hover { color: #fff; background: #1e2636; }
+  .anim-btn.active[data-mode="sprite"] { background: #e056fd; color: #fff; }
+  .anim-btn.active[data-mode="tween"]  { background: #00a8ff; color: #fff; }
+  .anim-btn.active[data-mode="spine"]  { background: #4cd137; color: #10141d; }
+
+  .hud-bar {
+    width: 100%;
+    max-width: 960px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    background: #1b2230;
+    padding: 10px 18px;
+    border-radius: 10px;
+    border: 1px solid #2c364a;
+    margin-bottom: 12px;
+    font-size: 14px;
+  }
+  .stats {
+    display: flex;
+    gap: 18px;
+    font-weight: 600;
+  }
+  .stat-item span { color: #ffd32a; font-weight: 700; }
+  .stat-item.hp span { color: #ff5e57; }
+  .stat-item.wave span { color: #0be881; }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .tower-select {
+    display: flex;
+    gap: 6px;
+  }
+  .tower-btn, .action-btn {
+    background: #252f42;
+    color: #e8eef5;
+    border: 1px solid #384663;
+    padding: 6px 12px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .tower-btn.selected {
+    border-color: #ffd32a;
+    background: #333c4d;
+    color: #ffd32a;
+  }
+  .action-btn.primary {
+    background: #0be881;
+    color: #10141d;
+    border-color: #0be881;
+    font-weight: 700;
+  }
+  .action-btn.primary:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .debug-label {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    color: #cbd5e1;
+    cursor: pointer;
+    user-select: none;
+    margin-left: 4px;
+  }
+
+  .canvas-wrap {
+    position: relative;
+    width: 100%;
+    max-width: 960px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 2px solid #2c364a;
+    background: #171d29;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    cursor: crosshair;
+  }
+  .mode-banner {
+    width: 100%;
+    max-width: 960px;
+    margin-top: 12px;
+    background: #1b2230;
+    border: 1px solid #2c364a;
+    border-radius: 10px;
+    padding: 12px 18px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #cbd5e1;
+  }
+  .mode-banner strong { color: #fff; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title-box">
+    <h1>2D 타워 디펜스 — 애니메이션 기법 실시간 비교</h1>
+    <p>상단 토글로 Sprite(프레임 시트) · Tween(수치 보간) · Spine(계층 뼈대) 방식을 즉시 전환하세요</p>
+  </div>
+  <div class="anim-toggle-group" id="animToggle">
+    <button class="anim-btn active" data-mode="sprite">1. Sprite 방식</button>
+    <button class="anim-btn" data-mode="tween">2. Tween 방식</button>
+    <button class="anim-btn" data-mode="spine">3. Spine 방식</button>
+  </div>
+</header>
+
+<div class="hud-bar">
+  <div class="stats">
+    <div class="stat-item hp">기지 HP: <span id="hpVal">20</span></div>
+    <div class="stat-item">골드: <span id="goldVal">160</span>G</div>
+    <div class="stat-item wave">웨이브: <span id="waveVal">0</span></div>
+    <div class="stat-item">처치: <span id="killVal">0</span></div>
+  </div>
+  <div class="controls">
+    <div class="tower-select">
+      <button class="tower-btn selected" data-tower="archer">궁수 타워 (50G)</button>
+      <button class="tower-btn" data-tower="cannon">대포 타워 (80G)</button>
+    </div>
+    <button class="action-btn primary" id="startWaveBtn">다음 웨이브 시작</button>
+    <button class="action-btn" id="resetBtn">초기화</button>
+    <label class="debug-label">
+      <input type="checkbox" id="debugOverlay" checked>
+      <span>애니메이션 구조 표시</span>
+    </label>
+  </div>
+</div>
+
+<div class="canvas-wrap">
+  <canvas id="gameCanvas" width="960" height="520"></canvas>
+</div>
+
+<div class="mode-banner" id="modeDesc"></div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+
+  // UI Elements
+  const hpVal = document.getElementById('hpVal');
+  const goldVal = document.getElementById('goldVal');
+  const waveVal = document.getElementById('waveVal');
+  const killVal = document.getElementById('killVal');
+  const startWaveBtn = document.getElementById('startWaveBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const debugOverlay = document.getElementById('debugOverlay');
+  const modeDesc = document.getElementById('modeDesc');
+
+  // Animation Mode: 'sprite' | 'tween' | 'spine'
+  let animMode = 'sprite';
+  let selectedTowerType = 'archer';
+
+  const MODE_INFO = {
+    sprite: '<strong>[Sprite 시트 애니메이션]</strong> 미리 렌더링된 오프스크린 스프라이트 시트에서 <strong>4프레임 단위 이산 이미지(Frame 0~3)</strong>를 일정 FPS로 교체합니다. 도트/고전 2D 게임처럼 끊어지는 프레임감과 픽셀 아트 질감이 특징입니다.',
+    tween: '<strong>[Tween 보간 애니메이션]</strong> 단일 벡터 파츠에 <strong>수학적 Easing 함수(Cubic-Out, Sine 파동)</strong>를 적용해 위치(반동), 회전, 스케일(Squash & Stretch)을 매 프레임 부드럽게 보간합니다.',
+    spine: '<strong>[Spine 2D 스켈레톤 애니메이션]</strong> <code>Root → 골반 → 몸통 → 머리/팔/무기</code>로 이어지는 <strong>계층적 뼈대(Bone Hierarchy)</strong>의 각도를 순운동학(FK)으로 제어합니다. 구조 표시를 켜면 뼈대와 관절(초록/노랑 선)의 계층 움직임을 볼 수 있습니다.'
+  };
+
+  function updateModeBanner() {
+    modeDesc.innerHTML = MODE_INFO[animMode];
+  }
+  updateModeBanner();
+
+  document.querySelectorAll('.anim-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.anim-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      animMode = btn.dataset.mode;
+      updateModeBanner();
+    });
+  });
+
+  document.querySelectorAll('.tower-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tower-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      selectedTowerType = btn.dataset.tower;
+    });
+  });
+
+  // Grid & Path setup (16 cols x 8.6 rows -> 60px tiles)
+  const TILE = 60;
+  const COLS = 16;
+  const ROWS = 8;
+  const TOP_OFFSET = 20;
+
+  // Waypoints in grid coordinates (col, row)
+  const PATH_NODES = [
+    { c: 0, r: 2 },
+    { c: 4, r: 2 },
+    { c: 4, r: 6 },
+    { c: 9, r: 6 },
+    { c: 9, r: 1 },
+    { c: 13, r: 1 },
+    { c: 13, r: 5 },
+    { c: 15, r: 5 }
+  ];
+
+  const pathTiles = new Set();
+  const waypoints = [];
+
+  function buildPath() {
+    pathTiles.clear();
+    waypoints.length = 0;
+    for (let i = 0; i < PATH_NODES.length; i++) {
+      const curr = PATH_NODES[i];
+      waypoints.push({
+        x: curr.c * TILE + TILE / 2,
+        y: TOP_OFFSET + curr.r * TILE + TILE / 2
+      });
+      if (i < PATH_NODES.length - 1) {
+        const next = PATH_NODES[i + 1];
+        const dc = Math.sign(next.c - curr.c);
+        const dr = Math.sign(next.r - curr.r);
+        let c = curr.c, r = curr.r;
+        while (c !== next.c || r !== next.r) {
+          pathTiles.add(`${c},${r}`);
+          c += dc;
+          r += dr;
+        }
+        pathTiles.add(`${next.c},${next.r}`);
+      }
+    }
+  }
+  buildPath();
+
+  // =========================================================
+  // 1. PRE-RENDERED SPRITE SHEETS (4 Frames per animation)
+  // =========================================================
+  const spriteSheets = {};
+
+  function createOffscreen(w, h) {
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    return c;
+  }
+
+  function generateSpriteSheets() {
+    // Archer Tower Sheet: 4 frames x 64x64 (pixelated stepped frames)
+    const archerSheet = createOffscreen(64 * 4, 64);
+    const actx = archerSheet.getContext('2d');
+    actx.imageSmoothingEnabled = false;
+    for (let f = 0; f < 4; f++) {
+      const ox = f * 64 + 32;
+      const oy = 32;
+      const pull = [0, 5, 9, -3][f]; // stepped bow pull
+      const bob = [0, -2, -3, 1][f];
+
+      // Base pedestal (pixel blocks)
+      actx.fillStyle = '#4b5563';
+      actx.fillRect(ox - 18, oy + 8, 36, 14);
+      actx.fillStyle = '#6b7280';
+      actx.fillRect(ox - 14, oy + 4, 28, 6);
+
+      // Hooded Archer pixel silhouette
+      actx.fillStyle = '#10b981';
+      actx.fillRect(ox - 10, oy - 12 + bob, 20, 18);
+      actx.fillStyle = '#fde68a';
+      actx.fillRect(ox - 6, oy - 18 + bob, 12, 8);
+      actx.fillStyle = '#047857';
+      actx.fillRect(ox - 8, oy - 22 + bob, 16, 6);
+
+      // Pixel Bow
+      actx.fillStyle = '#d97706';
+      actx.fillRect(ox + 10 - pull * 0.4, oy - 14 + bob, 4, 24);
+      actx.fillRect(ox + 6 - pull * 0.2, oy - 16 + bob, 4, 4);
+      actx.fillRect(ox + 6 - pull * 0.2, oy + 8 + bob, 4, 4);
+
+      // Bowstring & Arrow
+      actx.strokeStyle = '#ffffff';
+      actx.lineWidth = 2;
+      actx.beginPath();
+      actx.moveTo(ox + 8, oy - 14 + bob);
+      actx.lineTo(ox + 8 - pull, oy - 2 + bob);
+      actx.lineTo(ox + 8, oy + 10 + bob);
+      actx.stroke();
+
+      if (f < 3) {
+        actx.fillStyle = '#fef08a';
+        actx.fillRect(ox + 6 - pull, oy - 3 + bob, 16, 3);
+      }
+    }
+    spriteSheets.archer = archerSheet;
+
+    // Cannon Tower Sheet: 4 frames x 64x64
+    const cannonSheet = createOffscreen(64 * 4, 64);
+    const cctx = cannonSheet.getContext('2d');
+    for (let f = 0; f < 4; f++) {
+      const ox = f * 64 + 32;
+      const oy = 32;
+      const recoil = [0, 0, -9, -4][f];
+
+      // Stone base
+      cctx.fillStyle = '#374151';
+      cctx.fillRect(ox - 20, oy - 20, 40, 40);
+      cctx.fillStyle = '#4b5563';
+      cctx.fillRect(ox - 16, oy - 16, 32, 32);
+
+      // Barrel
+      cctx.fillStyle = '#111827';
+      cctx.fillRect(ox - 8 + recoil, oy - 9, 28, 18);
+      cctx.fillStyle = '#f59e0b';
+      cctx.fillRect(ox + 16 + recoil, oy - 10, 4, 20);
+
+      // Pixel explosion flash on frame 2
+      if (f === 2) {
+        cctx.fillStyle = '#ff5e57';
+        cctx.fillRect(ox + 20, oy - 10, 10, 20);
+        cctx.fillStyle = '#ffd32a';
+        cctx.fillRect(ox + 22, oy - 6, 8, 12);
+      }
+    }
+    spriteSheets.cannon = cannonSheet;
+
+    // Enemy Goblin/Slime Walker Sheet: 4 frames x 48x48
+    const enemySheet = createOffscreen(48 * 4, 48);
+    const ectx = enemySheet.getContext('2d');
+    for (let f = 0; f < 4; f++) {
+      const ox = f * 48 + 24;
+      const oy = 24;
+      const stepY = [0, -4, 0, -4][f];
+      const footL = [-5, 4, 5, -4][f];
+      const footR = [5, -4, -5, 4][f];
+
+      // Feet
+      ectx.fillStyle = '#7f1d1d';
+      ectx.fillRect(ox + footL - 4, oy + 10, 8, 6);
+      ectx.fillRect(ox + footR - 4, oy + 10, 8, 6);
+
+      // Pixel Body
+      ectx.fillStyle = '#ef4444';
+      ectx.fillRect(ox - 12, oy - 10 + stepY, 24, 20);
+      ectx.fillStyle = '#fca5a5';
+      ectx.fillRect(ox - 8, oy - 6 + stepY, 16, 6);
+
+      // Eyes
+      ectx.fillStyle = '#111827';
+      ectx.fillRect(ox + 2, oy - 5 + stepY, 4, 4);
+      ectx.fillRect(ox - 6, oy - 5 + stepY, 4, 4);
+    }
+    spriteSheets.enemy = enemySheet;
+  }
+  generateSpriteSheets();
+
+  // =========================================================
+  // GAME STATE & ENTITIES
+  // =========================================================
+  let state = {
+    hp: 20,
+    gold: 160,
+    wave: 0,
+    kills: 0,
+    towers: [],
+    enemies: [],
+    projectiles: [],
+    particles: [],
+    spawnQueue: [],
+    spawnTimer: 0,
+    gameOver: false,
+    time: 0
+  };
+
+  const TOWER_SPECS = {
+    archer: { name: '궁수', cost: 50, range: 155, cooldown: 0.75, damage: 18, speed: 460, color: '#10b981' },
+    cannon: { name: '대포', cost: 80, range: 135, cooldown: 1.45, damage: 45, speed: 320, splash: 52, color: '#f59e0b' }
+  };
+
+  function resetGame() {
+    state = {
+      hp: 20,
+      gold: 160,
+      wave: 0,
+      kills: 0,
+      towers: [],
+      enemies: [],
+      projectiles: [],
+      particles: [],
+      spawnQueue: [],
+      spawnTimer: 0,
+      gameOver: false,
+      time: 0
+    };
+    // Place 2 initial starter towers so user can immediately test toggle
+    state.towers.push(createTower(2, 3, 'archer'));
+    state.towers.push(createTower(6, 4, 'cannon'));
+    syncHud();
+    startNextWave();
+  }
+
+  function createTower(c, r, type) {
+    const spec = TOWER_SPECS[type];
+    return {
+      c, r,
+      x: c * TILE + TILE / 2,
+      y: TOP_OFFSET + r * TILE + TILE / 2,
+      type,
+      ...spec,
+      cdTimer: 0,
+      angle: 0,
+      // Animation states
+      animTime: Math.random() * 10,
+      attackAnim: 0 // 1.0 -> 0.0 when firing
+    };
+  }
+
+  function startNextWave() {
+    if (state.gameOver) return;
+    state.wave += 1;
+    const count = 5 + state.wave * 2;
+    const baseHp = 45 + state.wave * 22;
+    const speed = 62 + Math.min(45, state.wave * 3);
+    for (let i = 0; i < count; i++) {
+      state.spawnQueue.push({
+        hp: baseHp,
+        maxHp: baseHp,
+        speed,
+        reward: 12 + Math.floor(state.wave * 1.5)
+      });
+    }
+    syncHud();
+  }
+
+  function syncHud() {
+    hpVal.textContent = state.hp;
+    goldVal.textContent = state.gold;
+    waveVal.textContent = state.wave;
+    killVal.textContent = state.kills;
+    startWaveBtn.disabled = state.spawnQueue.length > 0 || state.enemies.length > 0 || state.gameOver;
+  }
+
+  startWaveBtn.addEventListener('click', startNextWave);
+  resetBtn.addEventListener('click', resetGame);
+
+  canvas.addEventListener('click', (e) => {
+    if (state.gameOver) return;
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    const mx = (e.clientX - rect.left) * scaleX;
+    const my = (e.clientY - rect.top) * scaleY;
+
+    const c = Math.floor(mx / TILE);
+    const r = Math.floor((my - TOP_OFFSET) / TILE);
+    if (c < 0 || c >= COLS || r < 0 || r >= ROWS) return;
+    if (pathTiles.has(`${c},${r}`)) return;
+    if (state.towers.some(t => t.c === c && t.r === r)) return;
+
+    const spec = TOWER_SPECS[selectedTowerType];
+    if (state.gold < spec.cost) return;
+
+    state.gold -= spec.cost;
+    state.towers.push(createTower(c, r, selectedTowerType));
+    spawnBurst(c * TILE + TILE / 2, TOP_OFFSET + r * TILE + TILE / 2, '#ffd32a', 10);
+    syncHud();
+  });
+
+  function spawnBurst(x, y, color, count) {
+    for (let i = 0; i < count; i++) {
+      const a = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+      const spd = 40 + Math.random() * 80;
+      state.particles.push({
+        x, y,
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd,
+        life: 0.35 + Math.random() * 0.2,
+        maxLife: 0.55,
+        color
+      });
+    }
+  }
+
+  // =========================================================
+  // UPDATE LOOP
+  // =========================================================
+  function update(dt) {
+    if (state.gameOver) return;
+    state.time += dt;
+
+    // Spawn enemies
+    if (state.spawnQueue.length > 0) {
+      state.spawnTimer -= dt;
+      if (state.spawnTimer <= 0) {
+        const next = state.spawnQueue.shift();
+        state.enemies.push({
+          ...next,
+          x: waypoints[0].x - 20,
+          y: waypoints[0].y,
+          wpIndex: 1,
+          angle: 0,
+          animTime: Math.random() * 5,
+          hitFlash: 0
+        });
+        state.spawnTimer = 0.75;
+        syncHud();
+      }
+    }
+
+    // Update Enemies
+    for (let i = state.enemies.length - 1; i >= 0; i--) {
+      const e = state.enemies[i];
+      e.animTime += dt;
+      if (e.hitFlash > 0) e.hitFlash = Math.max(0, e.hitFlash - dt * 4);
+
+      const target = waypoints[e.wpIndex];
+      if (!target) {
+        state.hp = Math.max(0, state.hp - 1);
+        state.enemies.splice(i, 1);
+        if (state.hp === 0) state.gameOver = true;
+        syncHud();
+        continue;
+      }
+
+      const dx = target.x - e.x;
+      const dy = target.y - e.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 4) {
+        e.wpIndex++;
+      } else {
+        e.angle = Math.atan2(dy, dx);
+        e.x += (dx / dist) * e.speed * dt;
+        e.y += (dy / dist) * e.speed * dt;
+      }
+    }
+
+    // Update Towers
+    for (const t of state.towers) {
+      t.animTime += dt;
+      if (t.cdTimer > 0) t.cdTimer -= dt;
+      if (t.attackAnim > 0) t.attackAnim = Math.max(0, t.attackAnim - dt * 2.8);
+
+      // Find furthest enemy in range
+      let bestTarget = null;
+      let bestProgress = -1;
+      for (const e of state.enemies) {
+        const d = Math.hypot(e.x - t.x, e.y - t.y);
+        if (d <= t.range) {
+          const prog = e.wpIndex * 1000 - Math.hypot(waypoints[Math.min(e.wpIndex, waypoints.length - 1)].x - e.x, waypoints[Math.min(e.wpIndex, waypoints.length - 1)].y - e.y);
+          if (prog > bestProgress) {
+            bestProgress = prog;
+            bestTarget = e;
+          }
+        }
+      }
+
+      if (bestTarget) {
+        t.angle = Math.atan2(bestTarget.y - t.y, bestTarget.x - t.x);
+        if (t.cdTimer <= 0) {
+          t.cdTimer = t.cooldown;
+          t.attackAnim = 1.0;
+          state.projectiles.push({
+            x: t.x + Math.cos(t.angle) * 16,
+            y: t.y + Math.sin(t.angle) * 16,
+            target: bestTarget,
+            tx: bestTarget.x,
+            ty: bestTarget.y,
+            speed: t.speed,
+            damage: t.damage,
+            splash: t.splash || 0,
+            type: t.type
+          });
+        }
+      }
+    }
+
+    // Update Projectiles
+    for (let i = state.projectiles.length - 1; i >= 0; i--) {
+      const p = state.projectiles[i];
+      if (p.target && p.target.hp > 0) {
+        p.tx = p.target.x;
+        p.ty = p.target.y;
+      }
+      const dx = p.tx - p.x;
+      const dy = p.ty - p.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 10) {
+        if (p.splash > 0) {
+          spawnBurst(p.tx, p.ty, '#f59e0b', 12);
+          for (const e of state.enemies) {
+            if (Math.hypot(e.x - p.tx, e.y - p.ty) <= p.splash) {
+              e.hp -= p.damage;
+              e.hitFlash = 1;
+            }
+          }
+        } else if (p.target && p.target.hp > 0) {
+          p.target.hp -= p.damage;
+          p.target.hitFlash = 1;
+          spawnBurst(p.tx, p.ty, '#34d399', 5);
+        }
+        state.projectiles.splice(i, 1);
+      } else {
+        p.x += (dx / dist) * p.speed * dt;
+        p.y += (dy / dist) * p.speed * dt;
+      }
+    }
+
+    // Clean up dead enemies
+    for (let i = state.enemies.length - 1; i >= 0; i--) {
+      const e = state.enemies[i];
+      if (e.hp <= 0) {
+        state.gold += e.reward;
+        state.kills += 1;
+        spawnBurst(e.x, e.y, '#ff5e57', 10);
+        state.enemies.splice(i, 1);
+        syncHud();
+      }
+    }
+
+    // Update Particles
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const pt = state.particles[i];
+      pt.life -= dt;
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+      if (pt.life <= 0) state.particles.splice(i, 1);
+    }
+
+    if (state.spawnQueue.length === 0 && state.enemies.length === 0) {
+      syncHud();
+    }
+  }
+
+  // =========================================================
+  // RENDERING: 3 DISTINCT ANIMATION SYSTEMS
+  // =========================================================
+
+  // Helper: Draw a Spine-style bone segment + joint circle when debug is on
+  function drawSpineBone(length, color = '#4cd137') {
+    if (!debugOverlay.checked) return;
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(length, -3);
+    ctx.lineTo(length, 3);
+    ctx.closePath();
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffd32a';
+    ctx.beginPath();
+    ctx.arc(0, 0, 3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function renderTower(t) {
+    const showDebug = debugOverlay.checked;
+
+    if (animMode === 'sprite') {
+      // -------------------------------------------------------
+      // MODE 1: SPRITE SHEET (Stepped 4-Frame Blitting)
+      // -------------------------------------------------------
+      const sheet = spriteSheets[t.type];
+      let frame = 0;
+      if (t.attackAnim > 0) {
+        // Discrete stepped frames 1 -> 2 -> 3
+        frame = Math.min(3, Math.floor((1 - t.attackAnim) * 4));
+      } else {
+        // Slow 2-frame idle toggle
+        frame = Math.floor(t.animTime * 3) % 2;
+      }
+
+      ctx.save();
+      ctx.translate(t.x, t.y);
+      ctx.rotate(t.angle);
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(sheet, frame * 64, 0, 64, 64, -32, -32, 64, 64);
+      ctx.restore();
+
+      if (showDebug) {
+        ctx.fillStyle = '#e056fd';
+        ctx.font = 'bold 10px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(`SPRITE F:${frame}/3`, t.x, t.y + 28);
+      }
+
+    } else if (animMode === 'tween') {
+      // -------------------------------------------------------
+      // MODE 2: TWEEN (Continuous Easing + Squash & Stretch)
+      // -------------------------------------------------------
+      // Cubic-out ease for attack recoil & squash-stretch
+      const p = t.attackAnim; // 1 -> 0
+      const easeOut = 1 - Math.pow(1 - p, 3);
+      const recoil = Math.sin(p * Math.PI) * -10;
+      const stretchX = 1 + Math.sin(p * Math.PI) * 0.28;
+      const stretchY = 1 - Math.sin(p * Math.PI) * 0.22;
+      const idleScale = 1 + Math.sin(t.animTime * 4) * 0.04;
+
+      ctx.save();
+      ctx.translate(t.x, t.y);
+
+      // Base ring
+      ctx.fillStyle = '#2d3748';
+      ctx.beginPath();
+      ctx.arc(0, 0, 20, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.rotate(t.angle);
+      ctx.translate(recoil, 0);
+      ctx.scale(stretchX * idleScale, stretchY * idleScale);
+
+      if (t.type === 'archer') {
+        ctx.fillStyle = '#00a8ff';
+        ctx.beginPath();
+        ctx.arc(0, 0, 14, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Smoothly curved bow
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(6, 0, 14, -Math.PI * 0.45, Math.PI * 0.45);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = '#0097e6';
+        ctx.fillRect(-10, -10, 30, 20);
+        ctx.fillStyle = '#ffd32a';
+        ctx.fillRect(14, -11, 5, 22);
+      }
+      ctx.restore();
+
+      if (showDebug) {
+        ctx.strokeStyle = 'rgba(0, 168, 255, 0.75)';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(t.x - 22 * stretchX, t.y - 22 * stretchY, 44 * stretchX, 44 * stretchY);
+        ctx.fillStyle = '#00a8ff';
+        ctx.font = 'bold 10px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(`TWEEN S:${stretchX.toFixed(2)}`, t.x, t.y + 28);
+      }
+
+    } else {
+      // -------------------------------------------------------
+      // MODE 3: SPINE 2D (Hierarchical Bone Rig / FK Chain)
+      // -------------------------------------------------------
+      const p = t.attackAnim;
+      const breath = Math.sin(t.animTime * 4) * 0.08;
+      const torsoTwist = Math.sin(p * Math.PI) * -0.45 + breath;
+      const rightArmRot = -0.35 + Math.sin(p * Math.PI) * 1.1;
+      const leftArmRot = 0.35 - Math.sin(p * Math.PI) * 0.6;
+
+      ctx.save();
+      // ROOT BONE
+      ctx.translate(t.x, t.y);
+      ctx.rotate(t.angle);
+
+      // Base Pedestal
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.arc(0, 0, 20, 0, Math.PI * 2);
+      ctx.fill();
+
+      // BONE 1: Pelvis -> Torso
+      ctx.rotate(torsoTwist);
+      ctx.fillStyle = t.type === 'archer' ? '#4cd137' : '#e1b12c';
+      ctx.beginPath();
+      ctx.roundRect(-8, -12, 16, 24, 5);
+      ctx.fill();
+      drawSpineBone(14);
+
+      // Child Bone: Left Arm (Upper -> Forearm)
+      ctx.save();
+      ctx.translate(2, -10);
+      ctx.rotate(leftArmRot);
+      ctx.fillStyle = '#a3e635';
+      ctx.fillRect(0, -3, 14, 6);
+      drawSpineBone(14);
+      ctx.restore();
+
+      // Child Bone: Right Arm + Weapon Attachment
+      ctx.save();
+      ctx.translate(2, 10);
+      ctx.rotate(rightArmRot);
+      ctx.fillStyle = '#a3e635';
+      ctx.fillRect(0, -3, 14, 6);
+      drawSpineBone(14);
+
+      // Weapon attached to hand bone tip
+      ctx.translate(14, 0);
+      if (t.type === 'archer') {
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(2, -10, 15, -0.8, 0.8);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(-4, -14, 22, 12);
+      }
+      ctx.restore();
+
+      // Child Bone: Head
+      ctx.save();
+      ctx.translate(4, 0);
+      ctx.rotate(-torsoTwist * 0.6); // Counter-rotate head to keep aim locked
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath();
+      ctx.arc(0, 0, 7, 0, Math.PI * 2);
+      ctx.fill();
+      drawSpineBone(8);
+      ctx.restore();
+
+      ctx.restore();
+
+      if (showDebug) {
+        ctx.fillStyle = '#4cd137';
+        ctx.font = 'bold 10px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('SPINE RIG (FK)', t.x, t.y + 28);
+      }
+    }
+  }
+
+  function renderEnemy(e) {
+    const showDebug = debugOverlay.checked;
+
+    if (animMode === 'sprite') {
+      // Discrete 4-frame walk cycle
+      const frame = Math.floor(e.animTime * 8) % 4;
+      ctx.save();
+      ctx.translate(e.x, e.y);
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(spriteSheets.enemy, frame * 48, 0, 48, 48, -24, -24, 48, 48);
+      ctx.restore();
+
+    } else if (animMode === 'tween') {
+      // Smooth sine squash & stretch bounce
+      const wave = Math.sin(e.animTime * 12);
+      const sx = 1 + wave * 0.16;
+      const sy = 1 - wave * 0.16;
+      const bobY = -Math.abs(wave) * 5;
+
+      ctx.save();
+      ctx.translate(e.x, e.y + bobY);
+      ctx.scale(sx, sy);
+      ctx.fillStyle = e.hitFlash > 0 ? '#ffffff' : '#00a8ff';
+      ctx.beginPath();
+      ctx.arc(0, 0, 14, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#10141d';
+      ctx.fillRect(3, -5, 4, 4);
+      ctx.restore();
+
+    } else {
+      // Spine 2D articulated leg + body + head rig
+      const cycle = e.animTime * 10;
+      const hipSwing = Math.sin(cycle) * 0.55;
+      const kneeSwing = Math.max(0, Math.cos(cycle)) * 0.6;
+      const bodyBob = Math.abs(Math.sin(cycle)) * -3;
+
+      ctx.save();
+      ctx.translate(e.x, e.y + bodyBob);
+
+      // Left & Right Leg Bone Chains
+      [-1, 1].forEach(side => {
+        ctx.save();
+        ctx.translate(0, 4);
+        ctx.rotate(hipSwing * side);
+        ctx.fillStyle = '#15803d';
+        ctx.fillRect(-3, 0, 6, 10);
+        drawSpineBone(10, '#4cd137');
+
+        ctx.translate(0, 10);
+        ctx.rotate(kneeSwing * side);
+        ctx.fillStyle = '#166534';
+        ctx.fillRect(-2.5, 0, 5, 9);
+        drawSpineBone(9, '#4cd137');
+        ctx.restore();
+      });
+
+      // Torso Bone
+      ctx.rotate(Math.sin(cycle) * 0.12);
+      ctx.fillStyle = e.hitFlash > 0 ? '#ffffff' : '#4cd137';
+      ctx.beginPath();
+      ctx.roundRect(-10, -12, 20, 18, 6);
+      ctx.fill();
+      drawSpineBone(12, '#ffd32a');
+
+      // Head Bone
+      ctx.translate(4, -12);
+      ctx.rotate(Math.cos(cycle) * 0.15);
+      ctx.fillStyle = '#bef264';
+      ctx.beginPath();
+      ctx.arc(0, 0, 7, 0, Math.PI * 2);
+      ctx.fill();
+      drawSpineBone(8, '#ffd32a');
+
+      ctx.restore();
+    }
+
+    // HP Bar
+    const hpRatio = Math.max(0, e.hp / e.maxHp);
+    ctx.fillStyle = '#111827';
+    ctx.fillRect(e.x - 16, e.y - 26, 32, 5);
+    ctx.fillStyle = hpRatio > 0.5 ? '#0be881' : '#ff5e57';
+    ctx.fillRect(e.x - 15, e.y - 25, 30 * hpRatio, 3);
+  }
+
+  // =========================================================
+  // MAIN DRAW LOOP
+  // =========================================================
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Draw Grid & Buildable Tiles
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const x = c * TILE;
+        const y = TOP_OFFSET + r * TILE;
+        const isPath = pathTiles.has(`${c},${r}`);
+        ctx.fillStyle = isPath ? '#2b3344' : ((r + c) % 2 === 0 ? '#1b2230' : '#181f2c');
+        ctx.fillRect(x, y, TILE, TILE);
+        ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+        ctx.strokeRect(x, y, TILE, TILE);
+      }
+    }
+
+    // Draw Path Center Guide Line
+    ctx.strokeStyle = 'rgba(255, 211, 42, 0.22)';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    waypoints.forEach((wp, idx) => {
+      if (idx === 0) ctx.moveTo(wp.x, wp.y);
+      else ctx.lineTo(wp.x, wp.y);
+    });
+    ctx.stroke();
+
+    // Start & Base Markers
+    const startWp = waypoints[0];
+    const endWp = waypoints[waypoints.length - 1];
+    ctx.fillStyle = '#ff5e57';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('SPAWN', startWp.x, startWp.y - 16);
+
+    ctx.fillStyle = '#0be881';
+    ctx.fillText('BASE', endWp.x, endWp.y - 16);
+
+    // Draw Towers
+    for (const t of state.towers) {
+      if (debugOverlay.checked) {
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(t.x, t.y, t.range, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      renderTower(t);
+    }
+
+    // Draw Enemies
+    for (const e of state.enemies) {
+      renderEnemy(e);
+    }
+
+    // Draw Projectiles
+    for (const p of state.projectiles) {
+      ctx.fillStyle = p.type === 'archer' ? '#fef08a' : '#ff5e57';
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.type === 'archer' ? 4 : 6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Draw Particles
+    for (const pt of state.particles) {
+      ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+      ctx.fillStyle = pt.color;
+      ctx.fillRect(pt.x - 2, pt.y - 2, 4, 4);
+    }
+    ctx.globalAlpha = 1;
+
+    // Mode Watermark Badge on Canvas
+    const badgeColors = { sprite: '#e056fd', tween: '#00a8ff', spine: '#4cd137' };
+    ctx.fillStyle = 'rgba(16, 20, 29, 0.82)';
+    ctx.fillRect(14, canvas.height - 34, 250, 24);
+    ctx.fillStyle = badgeColors[animMode];
+    ctx.font = 'bold 12px monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText(`ACTIVE ANIMATION: ${animMode.toUpperCase()}`, 22, canvas.height - 18);
+
+    // Game Over Overlay
+    if (state.gameOver) {
+      ctx.fillStyle = 'rgba(10, 14, 22, 0.8)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#ff5e57';
+      ctx.font = 'bold 34px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('GAME OVER', canvas.width / 2, canvas.height / 2 - 10);
+      ctx.fillStyle = '#e8eef5';
+      ctx.font = '16px sans-serif';
+      ctx.fillText('상단의 [초기화] 버튼을 눌러 다시 시작하세요.', canvas.width / 2, canvas.height / 2 + 24);
+    }
+  }
+
+  let lastTime = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+    update(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  resetGame();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

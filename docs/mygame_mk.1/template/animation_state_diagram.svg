@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 820" width="1240" height="820">
+  <defs>
+    <style>
+      .title { font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; font-size: 22px; font-weight: bold; fill: #0f172a; }
+      .subtitle { font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; font-size: 13px; fill: #475569; }
+      .sec-title { font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; font-size: 16px; font-weight: bold; }
+      .state-title { font-family: 'Consolas', 'Malgun Gothic', monospace; font-size: 15px; font-weight: bold; fill: #ffffff; }
+      .ascii { font-family: 'Consolas', 'Courier New', monospace; font-size: 13px; fill: #0f172a; xml:space="preserve"; }
+      .meta { font-family: 'Malgun Gothic', sans-serif; font-size: 11px; fill: #475569; }
+      .cond { font-family: 'Malgun Gothic', 'Consolas', sans-serif; font-size: 11.5px; font-weight: bold; fill: #1e293b; }
+      .cond-bg { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1; }
+    </style>
+    <marker id="st-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="#334155"/>
+    </marker>
+    <marker id="boss-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="#be185d"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1240" height="820" fill="#f8fafc"/>
+
+  <!-- Header -->
+  <text x="30" y="38" class="title">SpriteAnimator — 애니메이션 상태 다이어그램 (UML State Machine)</text>
+  <text x="30" y="60" class="subtitle">플레이어(The Kid) 및 헬로키티 보스의 상태 전이 조건과 실시간 BoxCollider 크기 동기화 구조</text>
+
+  <!-- ========================================================= -->
+  <!-- SECTION 1: PLAYER ANIMATION STATE MACHINE                 -->
+  <!-- ========================================================= -->
+  <rect x="25" y="78" width="1190" height="335" rx="12" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="45" y="104" class="sec-title" fill="#1d4ed8">1. 플레이어 (Player) 애니메이션 상태 머신  [FrameDuration = 0.12s]</text>
+
+  <!-- Initial Node -->
+  <circle cx="75" cy="240" r="11" fill="#0f172a"/>
+  <line x1="86" y1="240" x2="155" y2="240" stroke="#334155" stroke-width="2" marker-end="url(#st-arrow)"/>
+  <text x="120" y="228" text-anchor="middle" class="meta">Enter()</text>
+
+  <!-- State: Idle -->
+  <rect x="160" y="155" width="230" height="175" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+  <path d="M160,165 a10,10 0 0,1 10,-10 h210 a10,10 0 0,1 10,10 v24 h-230 z" fill="#2563eb"/>
+  <text x="275" y="172" text-anchor="middle" class="state-title">Idle (대기)</text>
+  <rect x="175" y="198" width="90" height="72" rx="4" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="220" y="216" text-anchor="middle" class="ascii"> O </text>
+  <text x="220" y="234" text-anchor="middle" class="ascii">/|\</text>
+  <text x="220" y="252" text-anchor="middle" class="ascii">/ \</text>
+  <text x="220" y="266" text-anchor="middle" class="meta">Frame 0</text>
+
+  <rect x="280" y="198" width="95" height="72" rx="4" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="327" y="216" text-anchor="middle" class="ascii"> o </text>
+  <text x="327" y="234" text-anchor="middle" class="ascii">/|\</text>
+  <text x="327" y="252" text-anchor="middle" class="ascii">/ \</text>
+  <text x="327" y="266" text-anchor="middle" class="meta">Frame 1</text>
+  <text x="275" y="294" text-anchor="middle" class="meta">Collider 동기화: 3 × 3</text>
+  <text x="275" y="312" text-anchor="middle" class="meta">조건: _isGrounded &amp;&amp; |velX| ≤ 0.1</text>
+
+  <!-- State: Run -->
+  <rect x="545" y="155" width="240" height="175" rx="10" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+  <path d="M545,165 a10,10 0 0,1 10,-10 h220 a10,10 0 0,1 10,10 v24 h-240 z" fill="#059669"/>
+  <text x="665" y="172" text-anchor="middle" class="state-title">Run (달리기)</text>
+  <rect x="562" y="198" width="95" height="72" rx="4" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="609" y="216" text-anchor="middle" class="ascii"> O </text>
+  <text x="609" y="234" text-anchor="middle" class="ascii">&lt;|&gt;</text>
+  <text x="609" y="252" text-anchor="middle" class="ascii">/ \</text>
+  <text x="609" y="266" text-anchor="middle" class="meta">Frame 0</text>
+
+  <rect x="672" y="198" width="95" height="72" rx="4" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="719" y="216" text-anchor="middle" class="ascii"> O </text>
+  <text x="719" y="234" text-anchor="middle" class="ascii">/|\</text>
+  <text x="719" y="252" text-anchor="middle" class="ascii"> | </text>
+  <text x="719" y="266" text-anchor="middle" class="meta">Frame 1</text>
+  <text x="665" y="294" text-anchor="middle" class="meta">Collider 동기화: 3 × 3</text>
+  <text x="665" y="312" text-anchor="middle" class="meta">조건: _isGrounded &amp;&amp; |velX| &gt; 0.1</text>
+
+  <!-- State: Jump -->
+  <rect x="945" y="155" width="235" height="175" rx="10" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
+  <path d="M945,165 a10,10 0 0,1 10,-10 h215 a10,10 0 0,1 10,10 v24 h-235 z" fill="#d97706"/>
+  <text x="1062" y="172" text-anchor="middle" class="state-title">Jump (공중 / 2단 점프)</text>
+  <rect x="1010" y="198" width="105" height="72" rx="4" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="1062" y="216" text-anchor="middle" class="ascii">\O/</text>
+  <text x="1062" y="234" text-anchor="middle" class="ascii"> | </text>
+  <text x="1062" y="252" text-anchor="middle" class="ascii">/ \</text>
+  <text x="1062" y="266" text-anchor="middle" class="meta">Single Frame</text>
+  <text x="1062" y="294" text-anchor="middle" class="meta">Collider 동기화: 3 × 3</text>
+  <text x="1062" y="312" text-anchor="middle" class="meta">조건: !_isGrounded</text>
+
+  <!-- Transitions: Idle <-> Run -->
+  <line x1="390" y1="215" x2="540" y2="215" stroke="#334155" stroke-width="1.8" marker-end="url(#st-arrow)"/>
+  <rect x="403" y="192" width="128" height="20" rx="4" class="cond-bg"/>
+  <text x="467" y="206" text-anchor="middle" class="cond">A / D 누름 (|velX|&gt;0.1)</text>
+
+  <line x1="545" y1="265" x2="395" y2="265" stroke="#334155" stroke-width="1.8" marker-end="url(#st-arrow)"/>
+  <rect x="412" y="271" width="110" height="20" rx="4" class="cond-bg"/>
+  <text x="467" y="285" text-anchor="middle" class="cond">이동 정지 (velX==0)</text>
+
+  <!-- Transitions: Run <-> Jump -->
+  <line x1="785" y1="215" x2="940" y2="215" stroke="#334155" stroke-width="1.8" marker-end="url(#st-arrow)"/>
+  <rect x="802" y="192" width="126" height="20" rx="4" class="cond-bg"/>
+  <text x="865" y="206" text-anchor="middle" class="cond">W / Space 또는 낙하</text>
+
+  <line x1="945" y1="265" x2="790" y2="265" stroke="#334155" stroke-width="1.8" marker-end="url(#st-arrow)"/>
+  <rect x="805" y="271" width="120" height="20" rx="4" class="cond-bg"/>
+  <text x="865" y="285" text-anchor="middle" class="cond">착지 &amp;&amp; 이동 중</text>
+
+  <!-- Transitions: Idle <-> Jump (Curved top & bottom) -->
+  <path d="M 275,155 Q 665,102 1062,155" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#st-arrow)"/>
+  <rect x="575" y="112" width="180" height="20" rx="4" class="cond-bg"/>
+  <text x="665" y="126" text-anchor="middle" class="cond">제자리 점프 (!_isGrounded)</text>
+
+  <path d="M 1062,330 Q 665,388 275,330" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#st-arrow)"/>
+  <rect x="575" y="362" width="180" height="20" rx="4" class="cond-bg"/>
+  <text x="665" y="376" text-anchor="middle" class="cond">착지 완료 (_isGrounded &amp;&amp; 정지)</text>
+
+  <!-- ========================================================= -->
+  <!-- SECTION 2: HELLO KITTY BOSS ANIMATION STATE MACHINE       -->
+  <!-- ========================================================= -->
+  <rect x="25" y="432" width="1190" height="365" rx="12" fill="#fdf2f8" stroke="#f9a8d4" stroke-width="1.5"/>
+  <text x="45" y="458" class="sec-title" fill="#be185d">2. 헬로키티 보스 (Hell(o) Kitty) 애니메이션 상태 머신  [FrameDuration = 0.25s]</text>
+
+  <!-- Initial Node -->
+  <circle cx="75" cy="610" r="11" fill="#831843"/>
+  <line x1="86" y1="610" x2="155" y2="610" stroke="#be185d" stroke-width="2" marker-end="url(#boss-arrow)"/>
+  <text x="120" y="598" text-anchor="middle" class="meta">보스 스폰</text>
+
+  <!-- Boss State: Idle -->
+  <rect x="160" y="505" width="295" height="215" rx="10" fill="#ffffff" stroke="#db2777" stroke-width="2"/>
+  <path d="M160,515 a10,10 0 0,1 10,-10 h275 a10,10 0 0,1 10,10 v24 h-295 z" fill="#db2777"/>
+  <text x="307" y="522" text-anchor="middle" class="state-title">Idle (부유 이동 / 대기)</text>
+
+  <rect x="172" y="546" width="130" height="118" rx="4" fill="#fff1f2" stroke="#fecdd3"/>
+  <text x="237" y="563" text-anchor="middle" class="ascii"> /\_/\  </text>
+  <text x="237" y="579" text-anchor="middle" class="ascii">( o.o )&lt;3</text>
+  <text x="237" y="595" text-anchor="middle" class="ascii"> &gt; ^ &lt;  </text>
+  <text x="237" y="611" text-anchor="middle" class="ascii"> /   \  </text>
+  <text x="237" y="627" text-anchor="middle" class="ascii">(_/ \_) </text>
+  <text x="237" y="655" text-anchor="middle" class="meta">Frame 0</text>
+
+  <rect x="312" y="546" width="130" height="118" rx="4" fill="#fff1f2" stroke="#fecdd3"/>
+  <text x="377" y="563" text-anchor="middle" class="ascii"> /\_/\  </text>
+  <text x="377" y="579" text-anchor="middle" class="ascii">( -.- )&lt;3</text>
+  <text x="377" y="595" text-anchor="middle" class="ascii"> &gt; ^ &lt;  </text>
+  <text x="377" y="611" text-anchor="middle" class="ascii"> /   \  </text>
+  <text x="377" y="627" text-anchor="middle" class="ascii">(_/ \_) </text>
+  <text x="377" y="655" text-anchor="middle" class="meta">Frame 1</text>
+
+  <text x="307" y="685" text-anchor="middle" class="meta">Collider 동기화: 9 × 5</text>
+  <text x="307" y="704" text-anchor="middle" class="meta">기본 상태 (패턴 쿨다운 대기 중)</text>
+
+  <!-- Boss State: Attack -->
+  <rect x="595" y="505" width="235" height="215" rx="10" fill="#ffffff" stroke="#e11d48" stroke-width="2"/>
+  <path d="M595,515 a10,10 0 0,1 10,-10 h215 a10,10 0 0,1 10,10 v24 h-235 z" fill="#e11d48"/>
+  <text x="712" y="522" text-anchor="middle" class="state-title">Attack (4대 패턴 공격)</text>
+
+  <rect x="647" y="546" width="130" height="118" rx="4" fill="#fff1f2" stroke="#fecdd3"/>
+  <text x="712" y="563" text-anchor="middle" class="ascii"> /\_/\  </text>
+  <text x="712" y="579" text-anchor="middle" class="ascii">( &gt;O&lt; )&lt;3</text>
+  <text x="712" y="595" text-anchor="middle" class="ascii">\&gt; ^ &lt;/ </text>
+  <text x="712" y="611" text-anchor="middle" class="ascii"> /   \  </text>
+  <text x="712" y="627" text-anchor="middle" class="ascii">(_/ \_) </text>
+  <text x="712" y="655" text-anchor="middle" class="meta">Single Frame</text>
+
+  <text x="712" y="685" text-anchor="middle" class="meta">Collider 동기화: 9 × 5</text>
+  <text x="712" y="704" text-anchor="middle" class="meta">조건: _bossAttackAnimTimer &gt; 0</text>
+
+  <!-- Boss State: Hurt -->
+  <rect x="965" y="505" width="225" height="215" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/>
+  <path d="M965,515 a10,10 0 0,1 10,-10 h205 a10,10 0 0,1 10,10 v24 h-225 z" fill="#7c3aed"/>
+  <text x="1077" y="522" text-anchor="middle" class="state-title">Hurt (피격 경직)</text>
+
+  <rect x="1012" y="546" width="130" height="118" rx="4" fill="#f3e8ff" stroke="#d8b4fe"/>
+  <text x="1077" y="563" text-anchor="middle" class="ascii"> /\_/\  </text>
+  <text x="1077" y="579" text-anchor="middle" class="ascii">( X.X )&lt;3</text>
+  <text x="1077" y="595" text-anchor="middle" class="ascii"> &gt; ~ &lt;  </text>
+  <text x="1077" y="611" text-anchor="middle" class="ascii"> /   \  </text>
+  <text x="1077" y="627" text-anchor="middle" class="ascii">(_/ \_) </text>
+  <text x="1077" y="655" text-anchor="middle" class="meta">Single Frame</text>
+
+  <text x="1077" y="685" text-anchor="middle" class="meta">Collider 동기화: 9 × 5</text>
+  <text x="1077" y="704" text-anchor="middle" class="meta">최우선 순위 (_bossHurtTimer &gt; 0)</text>
+
+  <!-- Boss Transitions: Idle <-> Attack -->
+  <line x1="455" y1="585" x2="590" y2="585" stroke="#be185d" stroke-width="1.8" marker-end="url(#boss-arrow)"/>
+  <rect x="463" y="562" width="122" height="20" rx="4" class="cond-bg"/>
+  <text x="524" y="576" text-anchor="middle" class="cond">패턴 발동 (0.45s)</text>
+
+  <line x1="595" y1="640" x2="460" y2="640" stroke="#be185d" stroke-width="1.8" marker-end="url(#boss-arrow)"/>
+  <rect x="466" y="646" width="116" height="20" rx="4" class="cond-bg"/>
+  <text x="524" y="660" text-anchor="middle" class="cond">AttackTimer ≤ 0</text>
+
+  <!-- Boss Transitions: Attack -> Hurt -->
+  <line x1="830" y1="610" x2="960" y2="610" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#boss-arrow)"/>
+  <rect x="838" y="586" width="116" height="20" rx="4" class="cond-bg"/>
+  <text x="896" y="600" text-anchor="middle" class="cond">탄환 피격 (0.08s)</text>
+
+  <!-- Boss Transitions: Idle <-> Hurt (Curved top & bottom) -->
+  <path d="M 307,505 Q 690,455 1077,505" fill="none" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#boss-arrow)"/>
+  <rect x="595" y="465" width="190" height="20" rx="4" class="cond-bg"/>
+  <text x="690" y="479" text-anchor="middle" class="cond">플레이어 탄환 명중 (_bossHurtTimer=0.08s)</text>
+
+  <path d="M 1077,720 Q 690,782 307,720" fill="none" stroke="#be185d" stroke-width="1.8" marker-end="url(#boss-arrow)"/>
+  <rect x="595" y="756" width="190" height="20" rx="4" class="cond-bg"/>
+  <text x="690" y="770" text-anchor="middle" class="cond">경직 종료 (_bossHurtTimer ≤ 0)</text>
+</svg>

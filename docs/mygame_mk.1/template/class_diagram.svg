@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 900" width="1280" height="900">
+  <defs>
+    <style>
+      .title { font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; font-size: 22px; font-weight: bold; fill: #1e293b; }
+      .subtitle { font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; font-size: 13px; fill: #64748b; }
+      .pkg-title { font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; font-size: 14px; font-weight: bold; }
+      .cls-name { font-family: 'Consolas', 'Malgun Gothic', monospace; font-size: 14px; font-weight: bold; fill: #ffffff; }
+      .cls-stereo { font-family: 'Consolas', monospace; font-size: 11px; fill: #e2e8f0; font-style: italic; }
+      .member { font-family: 'Consolas', 'Malgun Gothic', monospace; font-size: 12px; fill: #1e293b; }
+      .legend-txt { font-family: 'Malgun Gothic', sans-serif; font-size: 12px; fill: #334155; }
+    </style>
+    <marker id="inherit" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10" markerHeight="10" orient="auto">
+      <polygon points="1,1 11,6 1,11" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+    </marker>
+    <marker id="comp" viewBox="0 0 14 10" refX="1" refY="5" markerWidth="12" markerHeight="9" orient="auto">
+      <polygon points="1,5 7,1 13,5 7,9" fill="#334155"/>
+    </marker>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#475569" stroke-width="1.5"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1280" height="900" fill="#f8fafc"/>
+
+  <!-- Header -->
+  <text x="30" y="38" class="title">ConsolePlatformerBoshy (.NET 9.0) — 클래스 다이어그램</text>
+  <text x="30" y="60" class="subtitle">Engine Core, ECS 컴포넌트 아키텍처, 씬 루프(Title → Game → Result → Shop) 및 헬로키티 보스전 구조</text>
+
+  <!-- Package 1: Engine Core -->
+  <rect x="25" y="80" width="380" height="360" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="40" y="104" class="pkg-title" fill="#1d4ed8">1. Engine Core (시간 · 입력 · 렌더링)</text>
+
+  <!-- Time -->
+  <rect x="40" y="118" width="165" height="95" rx="6" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+  <path d="M40,124 a6,6 0 0,1 6,-6 h153 a6,6 0 0,1 6,6 v22 h-165 z" fill="#2563eb"/>
+  <text x="122" y="139" text-anchor="middle" class="cls-name">Time (static)</text>
+  <text x="48" y="164" class="member">+ DeltaTime : float</text>
+  <text x="48" y="180" class="member">- _sw : Stopwatch</text>
+  <line x1="40" y1="188" x2="205" y2="188" stroke="#cbd5e1"/>
+  <text x="48" y="204" class="member">+ Update() : void</text>
+
+  <!-- Input -->
+  <rect x="218" y="118" width="172" height="125" rx="6" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+  <path d="M218,124 a6,6 0 0,1 6,-6 h160 a6,6 0 0,1 6,6 v22 h-172 z" fill="#2563eb"/>
+  <text x="304" y="139" text-anchor="middle" class="cls-name">Input (static)</text>
+  <text x="226" y="164" class="member">- _prev : bool[256]</text>
+  <text x="226" y="180" class="member">- _curr : bool[256]</text>
+  <line x1="218" y1="188" x2="390" y2="188" stroke="#cbd5e1"/>
+  <text x="226" y="204" class="member">+ GetKeyDown(k) : bool</text>
+  <text x="226" y="220" class="member">+ GetKey(k) : bool</text>
+  <text x="226" y="236" class="member">+ GetKeyUp(k) : bool</text>
+
+  <!-- Renderer -->
+  <rect x="40" y="255" width="350" height="170" rx="6" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+  <path d="M40,261 a6,6 0 0,1 6,-6 h338 a6,6 0 0,1 6,6 v22 h-350 z" fill="#2563eb"/>
+  <text x="215" y="276" text-anchor="middle" class="cls-name">Renderer</text>
+  <text x="48" y="301" class="member">+ Width : int  |  + Height : int</text>
+  <text x="48" y="317" class="member">- _buffer : char[,]</text>
+  <line x1="40" y1="325" x2="390" y2="325" stroke="#cbd5e1"/>
+  <text x="48" y="343" class="member">+ Clear() : void</text>
+  <text x="48" y="359" class="member">+ DrawText(x, y, text) : void</text>
+  <text x="48" y="375" class="member">+ DrawSprite(x, y, sprite[]) : void</text>
+  <text x="48" y="391" class="member">+ Present() : void  // 더블 버퍼 출력</text>
+
+  <!-- Package 2: ECS Component System -->
+  <rect x="425" y="80" width="430" height="360" rx="10" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.5"/>
+  <text x="440" y="104" class="pkg-title" fill="#047857">2. ECS 컴포넌트 시스템 (오브젝트 · 애니메이션 · 충돌)</text>
+
+  <!-- GameObject -->
+  <rect x="440" y="118" width="190" height="165" rx="6" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+  <path d="M440,124 a6,6 0 0,1 6,-6 h178 a6,6 0 0,1 6,6 v22 h-190 z" fill="#059669"/>
+  <text x="535" y="139" text-anchor="middle" class="cls-name">GameObject</text>
+  <text x="448" y="164" class="member">+ Tag : string</text>
+  <text x="448" y="180" class="member">+ X, Y : float</text>
+  <text x="448" y="196" class="member">+ IsActive : bool</text>
+  <text x="448" y="212" class="member">- _components : List&lt;Component&gt;</text>
+  <line x1="440" y1="220" x2="630" y2="220" stroke="#cbd5e1"/>
+  <text x="448" y="236" class="member">+ AddComponent&lt;T&gt;(c) : T</text>
+  <text x="448" y="252" class="member">+ GetComponent&lt;T&gt;() : T?</text>
+  <text x="448" y="268" class="member">+ Update() / Render(r)</text>
+
+  <!-- Component (Abstract) -->
+  <rect x="665" y="118" width="175" height="105" rx="6" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+  <path d="M665,124 a6,6 0 0,1 6,-6 h163 a6,6 0 0,1 6,6 v28 h-175 z" fill="#047857"/>
+  <text x="752" y="132" text-anchor="middle" class="cls-stereo">«abstract»</text>
+  <text x="752" y="144" text-anchor="middle" class="cls-name">Component</text>
+  <text x="673" y="166" class="member">+ Owner : GameObject</text>
+  <line x1="665" y1="174" x2="840" y2="174" stroke="#cbd5e1"/>
+  <text x="673" y="191" class="member">+ virtual Update() : void</text>
+  <text x="673" y="207" class="member">+ virtual Render(r) : void</text>
+
+  <!-- Composition GameObject *-- Component -->
+  <line x1="630" y1="170" x2="665" y2="170" stroke="#334155" stroke-width="1.5" marker-start="url(#comp)"/>
+
+  <!-- SpriteAnimator -->
+  <rect x="440" y="295" width="205" height="135" rx="6" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+  <path d="M440,301 a6,6 0 0,1 6,-6 h193 a6,6 0 0,1 6,6 v22 h-205 z" fill="#10b981"/>
+  <text x="542" y="316" text-anchor="middle" class="cls-name">SpriteAnimator</text>
+  <text x="448" y="340" class="member">- _animations : Dict&lt;str,Frames&gt;</text>
+  <text x="448" y="356" class="member">+ CurrentSprite : string[]</text>
+  <text x="448" y="372" class="member">+ Width, Height : int</text>
+  <line x1="440" y1="380" x2="645" y2="380" stroke="#cbd5e1"/>
+  <text x="448" y="396" class="member">+ AddAnimation(name, frames)</text>
+  <text x="448" y="412" class="member">+ Play(name) / Update()</text>
+
+  <!-- BoxCollider -->
+  <rect x="655" y="295" width="185" height="135" rx="6" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+  <path d="M655,301 a6,6 0 0,1 6,-6 h173 a6,6 0 0,1 6,6 v22 h-185 z" fill="#10b981"/>
+  <text x="747" y="316" text-anchor="middle" class="cls-name">BoxCollider</text>
+  <text x="663" y="340" class="member">+ Width, Height : float</text>
+  <text x="663" y="356" class="member">+ IsTrigger : bool</text>
+  <line x1="655" y1="364" x2="840" y2="364" stroke="#cbd5e1"/>
+  <text x="663" y="381" class="member">+ Update() // 스프라이트 동기화</text>
+  <text x="663" y="397" class="member">+ Intersects(other) : bool</text>
+
+  <!-- Inheritance arrows to Component -->
+  <polyline points="542,295 542,286 730,286 730,223" fill="none" stroke="#334155" stroke-width="1.5" marker-end="url(#inherit)"/>
+  <polyline points="752,295 752,223" fill="none" stroke="#334155" stroke-width="1.5" marker-end="url(#inherit)"/>
+
+  <!-- Package 3: Game Data & Main Loop -->
+  <rect x="875" y="80" width="380" height="360" rx="10" fill="#fef3c7" stroke="#fcd34d" stroke-width="1.5"/>
+  <text x="890" y="104" class="pkg-title" fill="#b45309">3. 게임 상태 데이터 &amp; 엔트리 포인트</text>
+
+  <!-- GameData -->
+  <rect x="890" y="118" width="350" height="145" rx="6" fill="#ffffff" stroke="#d97706" stroke-width="1.5"/>
+  <path d="M890,124 a6,6 0 0,1 6,-6 h338 a6,6 0 0,1 6,6 v22 h-350 z" fill="#d97706"/>
+  <text x="1065" y="139" text-anchor="middle" class="cls-name">GameData (static)</text>
+  <text x="898" y="164" class="member">+ Stage : int  |  + Coins : int  |  + IsClear : bool</text>
+  <text x="898" y="180" class="member">+ MoveSpeed : float  |  + JumpForce : float</text>
+  <text x="898" y="196" class="member">+ BulletDamage : int  |  + FireCooldown : float</text>
+  <line x1="890" y1="204" x2="1240" y2="204" stroke="#cbd5e1"/>
+  <text x="898" y="222" class="member">+ Reset() : void  // 타이틀 진입 시 초기화</text>
+
+  <!-- Program -->
+  <rect x="890" y="280" width="350" height="145" rx="6" fill="#ffffff" stroke="#d97706" stroke-width="1.5"/>
+  <path d="M890,286 a6,6 0 0,1 6,-6 h338 a6,6 0 0,1 6,6 v22 h-350 z" fill="#b45309"/>
+  <text x="1065" y="301" text-anchor="middle" class="cls-name">Program (Main Loop)</text>
+  <text x="898" y="326" class="member">- renderer : Renderer (80x24)</text>
+  <line x1="890" y1="334" x2="1240" y2="334" stroke="#cbd5e1"/>
+  <text x="898" y="352" class="member">+ Main() : void</text>
+  <text x="898" y="368" class="member">  1. Time.Update() &amp; Input.Update()</text>
+  <text x="898" y="384" class="member">  2. SceneManager.CurrentScene.Update()</text>
+  <text x="898" y="400" class="member">  3. renderer.Clear() → Render() → Present()</text>
+
+  <!-- Package 4: Scene System & Boss Fight -->
+  <rect x="25" y="460" width="1230" height="385" rx="10" fill="#f3e8ff" stroke="#d8b4fe" stroke-width="1.5"/>
+  <text x="40" y="484" class="pkg-title" fill="#6b21a8">4. 씬 관리 시스템 (Scene Loop: Title → Game → Result → Shop → Game)</text>
+
+  <!-- SceneManager -->
+  <rect x="40" y="500" width="240" height="105" rx="6" fill="#ffffff" stroke="#7e22ce" stroke-width="1.5"/>
+  <path d="M40,506 a6,6 0 0,1 6,-6 h228 a6,6 0 0,1 6,6 v22 h-240 z" fill="#7e22ce"/>
+  <text x="160" y="521" text-anchor="middle" class="cls-name">SceneManager (static)</text>
+  <text x="48" y="546" class="member">+ CurrentScene : Scene</text>
+  <line x1="40" y1="554" x2="280" y2="554" stroke="#cbd5e1"/>
+  <text x="48" y="572" class="member">+ LoadScene(scene : Scene)</text>
+
+  <!-- Scene (Abstract) -->
+  <rect x="330" y="500" width="230" height="105" rx="6" fill="#ffffff" stroke="#7e22ce" stroke-width="1.5"/>
+  <path d="M330,506 a6,6 0 0,1 6,-6 h218 a6,6 0 0,1 6,6 v28 h-230 z" fill="#6b21a8"/>
+  <text x="445" y="514" text-anchor="middle" class="cls-stereo">«abstract»</text>
+  <text x="445" y="526" text-anchor="middle" class="cls-name">Scene</text>
+  <line x1="330" y1="534" x2="560" y2="534" stroke="#cbd5e1"/>
+  <text x="338" y="553" class="member">+ abstract Enter() : void</text>
+  <text x="338" y="569" class="member">+ abstract Update() : void</text>
+  <text x="338" y="585" class="member">+ abstract Render(r : Renderer)</text>
+
+  <line x1="280" y1="552" x2="330" y2="552" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- TitleScene -->
+  <rect x="40" y="655" width="210" height="170" rx="6" fill="#ffffff" stroke="#9333ea" stroke-width="1.5"/>
+  <path d="M40,661 a6,6 0 0,1 6,-6 h198 a6,6 0 0,1 6,6 v22 h-210 z" fill="#9333ea"/>
+  <text x="145" y="676" text-anchor="middle" class="cls-name">TitleScene</text>
+  <text x="48" y="701" class="member">+ Enter() : GameData.Reset()</text>
+  <text x="48" y="717" class="member">+ Update() : Enter/Space 입력</text>
+  <text x="48" y="733" class="member">+ Render(r) : 타이틀 배너</text>
+  <line x1="40" y1="745" x2="250" y2="745" stroke="#cbd5e1"/>
+  <text x="48" y="765" class="member" fill="#6b21a8">→ LoadScene(GameScene)</text>
+
+  <!-- GameScene (Boss Fight) -->
+  <rect x="275" y="655" width="465" height="170" rx="6" fill="#ffffff" stroke="#9333ea" stroke-width="1.5"/>
+  <path d="M275,661 a6,6 0 0,1 6,-6 h453 a6,6 0 0,1 6,6 v22 h-465 z" fill="#9333ea"/>
+  <text x="507" y="676" text-anchor="middle" class="cls-name">GameScene (플랫포머 &amp; 헬로키티 보스전)</text>
+  <text x="283" y="700" class="member">- _player, _boss : GameObject</text>
+  <text x="283" y="716" class="member">- _platforms, _bullets, _hazards : List&lt;GameObject&gt;</text>
+  <text x="283" y="732" class="member">- _bossHp, _bossMaxHp : int  |  - _bossPattern : int</text>
+  <line x1="275" y1="740" x2="740" y2="740" stroke="#cbd5e1"/>
+  <text x="283" y="757" class="member">+ Update() : 가변 2단 점프, 단방향 발판, 연사, AABB 피격</text>
+  <text x="283" y="773" class="member">- UpdateBoss() : AI 상태(Idle/Attack/Hurt) 및 4대 패턴 실행</text>
+  <text x="283" y="789" class="member">  (0:타겟하트, 1:락온레이저, 2:미니키티, 3:부채꼴탄막)</text>
+  <text x="283" y="807" class="member" fill="#6b21a8">→ 승패 판정 시 LoadScene(ResultScene)</text>
+
+  <!-- ResultScene -->
+  <rect x="765" y="655" width="225" height="170" rx="6" fill="#ffffff" stroke="#9333ea" stroke-width="1.5"/>
+  <path d="M765,661 a6,6 0 0,1 6,-6 h213 a6,6 0 0,1 6,6 v22 h-225 z" fill="#9333ea"/>
+  <text x="877" y="676" text-anchor="middle" class="cls-name">ResultScene</text>
+  <text x="773" y="701" class="member">+ Enter()</text>
+  <text x="773" y="717" class="member">+ Update() : 클리어 시 Stage++</text>
+  <text x="773" y="733" class="member">+ Render(r) : 승패/보상 표시</text>
+  <line x1="765" y1="745" x2="990" y2="745" stroke="#cbd5e1"/>
+  <text x="773" y="765" class="member" fill="#6b21a8">→ LoadScene(ShopScene)</text>
+
+  <!-- ShopScene -->
+  <rect x="1015" y="655" width="225" height="170" rx="6" fill="#ffffff" stroke="#9333ea" stroke-width="1.5"/>
+  <path d="M1015,661 a6,6 0 0,1 6,-6 h213 a6,6 0 0,1 6,6 v22 h-225 z" fill="#9333ea"/>
+  <text x="1127" y="676" text-anchor="middle" class="cls-name">ShopScene</text>
+  <text x="1023" y="701" class="member">- _msg : string</text>
+  <text x="1023" y="717" class="member">+ Update() : [1]공격 [2]연사 [3]속도</text>
+  <text x="1023" y="733" class="member">+ Render(r) : 상점 UI 출력</text>
+  <line x1="1015" y1="745" x2="1240" y2="745" stroke="#cbd5e1"/>
+  <text x="1023" y="765" class="member" fill="#6b21a8">→ LoadScene(GameScene) [루프]</text>
+
+  <!-- Inheritance lines from Scene to 4 concrete scenes -->
+  <line x1="445" y1="630" x2="445" y2="605" stroke="#334155" stroke-width="1.5" marker-end="url(#inherit)"/>
+  <line x1="145" y1="630" x2="1127" y2="630" stroke="#334155" stroke-width="1.5"/>
+  <line x1="145" y1="655" x2="145" y2="630" stroke="#334155" stroke-width="1.5"/>
+  <line x1="507" y1="655" x2="507" y2="630" stroke="#334155" stroke-width="1.5"/>
+  <line x1="877" y1="655" x2="877" y2="630" stroke="#334155" stroke-width="1.5"/>
+  <line x1="1127" y1="655" x2="1127" y2="630" stroke="#334155" stroke-width="1.5"/>
+
+  <!-- Scene Transition Flow Arrows -->
+  <line x1="250" y1="785" x2="275" y2="785" stroke="#7e22ce" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="740" y1="785" x2="765" y2="785" stroke="#7e22ce" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="990" y1="785" x2="1015" y2="785" stroke="#7e22ce" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M 1127,825 L 1127,838 L 507,838 L 507,825" fill="none" stroke="#7e22ce" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arrow)"/>
+
+  <!-- Footer Legend -->
+  <rect x="25" y="855" width="1230" height="32" rx="6" fill="#e2e8f0"/>
+  <text x="45" y="876" class="legend-txt">범례:   ──▷ 상속 (Inheritance)    ◆── 합성 (Composition)    ──▶ 씬 전환 흐름 (Scene Transition)    ---▶ 상점 → 게임 재도전 루프</text>
+</svg>
