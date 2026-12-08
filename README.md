@@ -26,6 +26,7 @@
 | 2026-11-30 | 콘솔엔진| [인풋기능추가](./@CSharpcourse/Myengine/ConsoleEngine/CHANGELOG.md)| |
 | 2026-12-02 | 장면 전환| [포켓몬스터 분석](./docs/개발일지/게임분석실습/포켓몬스터/SceneFlow.md)| |
 | 2026-12-07 | 콘솔 애니메이션 게임 구현 | [ConsoleAnimation](./docs/mygame_mk.1/template/game-analysis.md)| |
+| 2026-12-08 | 카메라 연출 | [카메라](./docs/개발일지/게임분석실습/카메라/카메라.md)| |
 
 ## 바로가기
 ![flow chart](assets/game_loop_flowchart.svg)
