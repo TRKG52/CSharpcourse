@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neon Survivor Shooter</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- HUD -->
+  <div id="hud">
+    <div class="hud-top">
+      <div class="stat-group">
+        <div class="stat-box">STAGE <span id="stage-val">1</span></div>
+        <div class="stat-box">GOLD <span id="gold-val">50</span> CR</div>
+        <div class="stat-box">KILLS <span id="kill-val">0</span></div>
+      </div>
+
+      <div class="progress-wrapper">
+        <div id="stage-progress-text">STAGE 1 · 다음 스테이지까지 0 / 15</div>
+        <div class="bar-bg">
+          <div id="stage-progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="controls-group">
+        <label><input type="checkbox" id="chk-shake" checked /> 화면 흔들림</label>
+        <label><input type="checkbox" id="chk-sfx" checked /> 효과음/파티클</label>
+        <button id="btn-shop">상점 (B)</button>
+      </div>
+    </div>
+
+    <div class="hud-bottom">
+      <div class="hp-wrapper">
+        <div class="bar-bg hp-bar">
+          <div id="hp-bar-fill"></div>
+        </div>
+        <span id="hp-text">100 / 100</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shop Modal -->
+  <div id="shop-modal" class="modal hidden">
+    <div class="modal-content shop-content">
+      <div class="modal-header">
+        <h2>업그레이드 상점</h2>
+        <div>보유 크레딧: <span id="shop-gold">0</span> CR</div>
+      </div>
+      <div id="shop-items" class="shop-grid"></div>
+      <div class="modal-footer">
+        <button id="btn-close-shop">닫기 (B / ESC)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pause / Game Over Modal -->
+  <div id="overlay-modal" class="modal hidden">
+    <div class="modal-content center-content">
+      <h1 id="overlay-title">PAUSED</h1>
+      <p id="overlay-desc">게임이 일시정지되었습니다.</p>
+      <button id="btn-overlay-action">계속하기</button>
+    </div>
+  </div>
+
+  <!-- 일반 스크립트 순서대로 로드 (file:// 더블클릭 지원) -->
+  <script src="js/state.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/effects.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/upgrades.js"></script>
+  <script src="js/combat.js"></script>
+  <script src="js/spawner.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
