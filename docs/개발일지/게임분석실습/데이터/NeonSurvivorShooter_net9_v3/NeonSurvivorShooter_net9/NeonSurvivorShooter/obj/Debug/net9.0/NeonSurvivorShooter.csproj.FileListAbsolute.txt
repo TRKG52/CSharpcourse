@@ -1,0 +1,17 @@
+C:\Users\Administrator\Desktop\NeonSurvivorShooter_net9_v3\NeonSurvivorShooter_net9\NeonSurvivorShooter\bin\Debug\net9.0\data.json
+C:\Users\Administrator\Desktop\NeonSurvivorShooter_net9_v3\NeonSurvivorShooter_net9\NeonSurvivorShooter\bin\Debug\net9.0\spec.json
+C:\Users\Administrator\Desktop\NeonSurvivorShooter_net9_v3\NeonSurvivorShooter_net9\NeonSurvivorShooter\bin\Debug\net9.0\NeonSurvivorShooter.exe
+C:\Users\Administrator\Desktop\NeonSurvivorShooter_net9_v3\NeonSurvivorShooter_net9\NeonSurvivorShooter\bin\Debug\net9.0\NeonSurvivorShooter.deps.json
+C:\Users\Administrator\Desktop\NeonSurvivorShooter_net9_v3\NeonSurvivorShooter_net9\NeonSurvivorShooter\bin\Debug\net9.0\NeonSurvivorShooter.runtimeconfig.json
+C:\Users\Administrator\Desktop\NeonSurvivorShooter_net9_v3\NeonSurvivorShooter_net9\NeonSurvivorShooter\bin\Debug\net9.0\NeonSurvivorShooter.dll
+C:\Users\Administrator\Desktop\NeonSurvivorShooter_net9_v3\NeonSurvivorShooter_net9\NeonSurvivorShooter\bin\Debug\net9.0\NeonSurvivorShooter.pdb
+C:\Users\Administrator\Desktop\NeonSurvivorShooter_net9_v3\NeonSurvivorShooter_net9\NeonSurvivorShooter\obj\Debug\net9.0\NeonSurvivorShooter.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Administrator\Desktop\NeonSurvivorShooter_net9_v3\NeonSurvivorShooter_net9\NeonSurvivorShooter\obj\Debug\net9.0\NeonSurvivorShooter.AssemblyInfoInputs.cache
+C:\Users\Administrator\Desktop\NeonSurvivorShooter_net9_v3\NeonSurvivorShooter_net9\NeonSurvivorShooter\obj\Debug\net9.0\NeonSurvivorShooter.AssemblyInfo.cs
+C:\Users\Administrator\Desktop\NeonSurvivorShooter_net9_v3\NeonSurvivorShooter_net9\NeonSurvivorShooter\obj\Debug\net9.0\NeonSurvivorShooter.csproj.CoreCompileInputs.cache
+C:\Users\Administrator\Desktop\NeonSurvivorShooter_net9_v3\NeonSurvivorShooter_net9\NeonSurvivorShooter\obj\Debug\net9.0\NeonSurvivorShooter.dll
+C:\Users\Administrator\Desktop\NeonSurvivorShooter_net9_v3\NeonSurvivorShooter_net9\NeonSurvivorShooter\obj\Debug\net9.0\refint\NeonSurvivorShooter.dll
+C:\Users\Administrator\Desktop\NeonSurvivorShooter_net9_v3\NeonSurvivorShooter_net9\NeonSurvivorShooter\obj\Debug\net9.0\NeonSurvivorShooter.pdb
+C:\Users\Administrator\Desktop\NeonSurvivorShooter_net9_v3\NeonSurvivorShooter_net9\NeonSurvivorShooter\obj\Debug\net9.0\NeonSurvivorShooter.genruntimeconfig.cache
+C:\Users\Administrator\Desktop\NeonSurvivorShooter_net9_v3\NeonSurvivorShooter_net9\NeonSurvivorShooter\obj\Debug\net9.0\ref\NeonSurvivorShooter.dll
+C:\Users\Administrator\Desktop\NeonSurvivorShooter_net9_v3\NeonSurvivorShooter_net9\NeonSurvivorShooter\obj\Debug\net9.0\NeonSurv.112144D1.Up2Date

@@ -1,0 +1,75 @@
+{
+  "project": {
+    "title": "Neon Survivor Shooter",
+    "genre": "2D Top-Down Arena Survival Shooter",
+    "architecture": "Vanilla JS Module Pattern (window.Game namespace) + HTML5 Canvas 2D + Web Audio API"
+  },
+  "controls": {
+    "movement": [
+      "KeyW",
+      "KeyA",
+      "KeyS",
+      "KeyD",
+      "ArrowUp",
+      "ArrowLeft",
+      "ArrowDown",
+      "ArrowRight"
+    ],
+    "aimAndFire": {
+      "manual": "Mouse Move + Left Click Hold (Mouse Button 0)",
+      "autoAim": "Automatically targets nearest enemy when mouse button is not held"
+    },
+    "shortcuts": {
+      "KeyB": "Toggle Upgrade Shop (Pauses game)",
+      "Escape": "Close Shop if open, otherwise Toggle Pause",
+      "F2": "Toggle Collision Debug Hitboxes"
+    }
+  },
+  "formulas": {
+    "stageProgression": {
+      "targetKills": "Math.round(15 + (stage - 1) * 8)",
+      "clearBonusGold": "30 + stage * 15"
+    },
+    "enemySpawning": {
+      "spawnIntervalFrames": "Math.max(14, Math.floor(68 - (stage - 1) * 5.5))",
+      "batchCount": "1 + Math.floor((stage - 1) / 2)",
+      "maxActiveEnemies": "25 + stage * 12",
+      "stageHpScale": "1 + (stage - 1) * 0.22",
+      "spawnMarginPx": 40
+    },
+    "shopPricing": {
+      "permanentUpgrade": "baseCost + (level - 1) * costStep",
+      "consumableItem": "baseCost + level * costStep"
+    },
+    "combat": {
+      "multishotAngleOffset": "(index - (count - 1) / 2) * 0.12",
+      "splashDamage": "Math.ceil(bullet.damage * 0.5)",
+      "contactDamagePerFrame": "enemy.damage * 0.06"
+    }
+  },
+  "gameLoopPipeline": [
+    "1. Check Pause/GameOver state",
+    "2. Update Timers & Visual Effects (Banner, Screen Shake, Particles, Floating Texts)",
+    "3. Update Player Position (Normalized diagonal movement + Canvas boundary clamping: X[r+10, w-r-10], Y[r+75, h-r-35])",
+    "4. Process Weapon Cooldown & Firing",
+    "5. Update Enemy Spawning Timer & Batch Spawn",
+    "6. Update Bullet Trajectories & Despawn (Life <= 0 or 50px out of bounds)",
+    "7. Resolve Enemy Movement, Bullet-Enemy Collisions (Direct + Splash), Enemy Death (Gem Drop + Kill Count), and Enemy-Player Contact Damage",
+    "8. Update Gem Magnetism & Collection",
+    "9. Sync DOM HUD Elements",
+    "10. Render Canvas Frame (Background -> Shake Offset -> Grid -> Gems -> Bullets -> Enemies & HP Bars -> Player & Aim Line -> Particles -> Floating Texts -> Stage Banner)"
+  ],
+  "visualTheme": {
+    "backgroundColor": "#070913",
+    "gridColor": "rgba(0, 243, 255, 0.07)",
+    "gridSizePx": 48,
+    "playerColor": "#00f3ff",
+    "bulletColor": "#00f3ff",
+    "gemColor": "#ffd166",
+    "splashParticleColor": "#ff9e00",
+    "enemyHpBarColor": "#ff4d6d"
+  },
+  "knownDiscrepancies": [
+    "Initial player magnetRange is set to 110 in state definition, but resets to 80 in resetGame() and upgrade fallback."
+  ]
+}

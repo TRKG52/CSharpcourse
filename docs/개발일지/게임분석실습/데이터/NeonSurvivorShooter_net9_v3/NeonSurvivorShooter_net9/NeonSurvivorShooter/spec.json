@@ -1,0 +1,20 @@
+{
+  "project": {
+    "title": "Neon Survivor Shooter",
+    "genre": "2D Top-Down Arena Survival Shooter",
+    "architecture": ".NET 9.0 Console Double-Buffered Renderer + JSON Data Driven"
+  },
+  "controls": {
+    "movement": ["W", "A", "S", "D", "UpArrow", "LeftArrow", "DownArrow", "RightArrow"],
+    "aimAndFire": {
+      "autoAim": "Automatically targets nearest enemy"
+    },
+    "shortcuts": {
+      "B": "Toggle Upgrade Shop (Pauses game)",
+      "P": "Toggle Pause",
+      "F2": "Toggle Collision Debug Hitboxes",
+      "R": "Restart when Game Over",
+      "Escape": "Exit Game"
+    }
+  }
+}

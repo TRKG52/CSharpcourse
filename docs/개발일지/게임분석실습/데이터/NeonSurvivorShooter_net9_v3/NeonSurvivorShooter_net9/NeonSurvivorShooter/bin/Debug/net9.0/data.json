@@ -1,0 +1,172 @@
+{
+  "initialState": {
+    "stage": 1,
+    "stageKills": 0,
+    "stageTargetKills": 15,
+    "totalKills": 0,
+    "gold": 50,
+    "bannerTimer": 120,
+    "bannerText": "STAGE 1 START"
+  },
+  "playerDefaults": {
+    "radius": 16,
+    "speed": 4.2,
+    "hp": 100,
+    "maxHp": 100,
+    "fireRate": 22,
+    "damage": 20,
+    "bulletSpeed": 10,
+    "multishot": 1,
+    "magnetRange": 110,
+    "resetMagnetRange": 80,
+    "explosionRadius": 0
+  },
+  "bulletDefaults": {
+    "radius": 4.5,
+    "life": 90,
+    "spreadAngle": 0.12,
+    "spawnOffset": 6
+  },
+  "gemDefaults": {
+    "radius": 6,
+    "magnetSpeed": 6.5,
+    "pickupPadding": 4
+  },
+  "enemies": [
+    {
+      "type": "standard",
+      "minStage": 1,
+      "spawnWeight": "remaining",
+      "radius": 15,
+      "baseSpeedMin": 1.8,
+      "baseSpeedMax": 2.4,
+      "stageSpeedScale": 0.04,
+      "baseHp": 38,
+      "baseDamage": 12,
+      "stageDamageStep": 1,
+      "baseGold": 8,
+      "stageGoldStep": 2,
+      "color": "#ff2a6d"
+    },
+    {
+      "type": "fast",
+      "minStage": 2,
+      "spawnThreshold": 0.5,
+      "radius": 12,
+      "baseSpeedMin": 2.7,
+      "baseSpeedMax": 3.4,
+      "stageSpeedScale": 0.04,
+      "baseHp": 24,
+      "baseDamage": 10,
+      "stageDamageStep": 1,
+      "baseGold": 10,
+      "stageGoldStep": 2,
+      "color": "#b5179e"
+    },
+    {
+      "type": "tank",
+      "minStage": 3,
+      "spawnThreshold": 0.22,
+      "radius": 22,
+      "baseSpeedMin": 1.2,
+      "baseSpeedMax": 1.6,
+      "stageSpeedScale": 0.03,
+      "baseHp": 90,
+      "baseDamage": 18,
+      "stageDamageStep": 2,
+      "baseGold": 18,
+      "stageGoldStep": 3,
+      "color": "#ff9f1c"
+    }
+  ],
+  "upgrades": [
+    {
+      "id": "damage",
+      "name": "플라즈마 코어 강화",
+      "desc": "탄환 공격력이 +10 증가합니다.",
+      "initialLevel": 1,
+      "maxLevel": 15,
+      "baseCost": 40,
+      "costStep": 30,
+      "isConsumable": false,
+      "effect": { "stat": "damage", "operation": "add", "value": 10 }
+    },
+    {
+      "id": "firerate",
+      "name": "연사 냉각 모듈",
+      "desc": "공격 속도가 15% 빨라집니다.",
+      "initialLevel": 1,
+      "maxLevel": 10,
+      "baseCost": 50,
+      "costStep": 40,
+      "isConsumable": false,
+      "effect": { "stat": "fireRate", "operation": "multiply_floor", "value": 0.85, "minLimit": 5 }
+    },
+    {
+      "id": "multishot",
+      "name": "멀티 배럴 확장",
+      "desc": "동시에 발사하는 탄환 수가 +1 증가합니다.",
+      "initialLevel": 1,
+      "maxLevel": 5,
+      "baseCost": 120,
+      "costStep": 110,
+      "isConsumable": false,
+      "effect": { "stat": "multishot", "operation": "add", "value": 1 }
+    },
+    {
+      "id": "speed",
+      "name": "서보 부스터",
+      "desc": "이동 속도가 +0.6 증가합니다.",
+      "initialLevel": 1,
+      "maxLevel": 8,
+      "baseCost": 35,
+      "costStep": 25,
+      "isConsumable": false,
+      "effect": { "stat": "speed", "operation": "add", "value": 0.6 }
+    },
+    {
+      "id": "maxhp",
+      "name": "나노 장갑 플레이트",
+      "desc": "최대 체력 +30 증가 및 체력 30 회복.",
+      "initialLevel": 1,
+      "maxLevel": 12,
+      "baseCost": 45,
+      "costStep": 30,
+      "isConsumable": false,
+      "effect": { "stat": "maxHp", "operation": "add", "value": 30, "heal": 30 }
+    },
+    {
+      "id": "magnet",
+      "name": "중력 자석 코일",
+      "desc": "젬 획득 자석 반경이 +45 증가합니다.",
+      "initialLevel": 1,
+      "maxLevel": 8,
+      "baseCost": 40,
+      "costStep": 35,
+      "isConsumable": false,
+      "effect": { "stat": "magnetRange", "operation": "add", "value": 45 }
+    },
+    {
+      "id": "splash",
+      "name": "플라즈마 확산탄",
+      "desc": "탄환 명중 시 폭발 범위 +25 (주변에 50% 피해).",
+      "initialLevel": 1,
+      "maxLevel": 8,
+      "baseCost": 70,
+      "costStep": 55,
+      "isConsumable": false,
+      "effect": { "stat": "explosionRadius", "operation": "add", "value": 25, "splashDamageRatio": 0.5 }
+    },
+    {
+      "id": "repair",
+      "name": "긴급 수리 키트",
+      "desc": "체력을 50% 즉시 회복합니다.",
+      "initialLevel": 0,
+      "maxLevel": 999,
+      "baseCost": 30,
+      "costStep": 10,
+      "isConsumable": true,
+      "effect": { "stat": "hp", "operation": "heal_percent", "value": 0.5 }
+    }
+  ]
+}
